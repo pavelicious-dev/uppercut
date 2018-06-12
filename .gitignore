@@ -1,8 +1,4 @@
-
-out/
-
-\.idea/
-
-\.gradle/
-
-build/
+/.idea
+/.gradle
+*.iml
+/build
