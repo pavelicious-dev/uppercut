@@ -1,0 +1,77 @@
+package ecs
+
+import kotlinx.coroutines.experimental.launch
+import java.util.*
+import kotlin.concurrent.fixedRateTimer
+
+interface System
+
+interface InitializeSystem : System {
+    fun initialize()
+}
+
+interface ExecuteSystem : System {
+    fun execute(deltaTime: Float)
+}
+
+interface CleanupSystem : System {
+    fun cleanup()
+}
+
+interface ReactiveSystem {
+    val entities: Set<Entity>
+}
+
+interface IterateSystem : ReactiveSystem, ExecuteSystem {
+    override fun execute(deltaTime: Float) {
+        for (entity in entities)
+            launch { processEntity(entity, deltaTime) }
+    }
+
+    fun processEntity(entity: Entity, deltaTime: Float)
+}
+
+abstract class TimedSystem(val period: Long, val delay: Long = 0L) : InitializeSystem {
+    lateinit var timer: Timer
+
+    override fun initialize() {
+        timer = fixedRateTimer(period = period, initialDelay = delay) {
+            tick()
+        }
+    }
+
+    abstract fun tick()
+}
+
+
+object Systems {
+    private val executeSystems: MutableSet<ExecuteSystem> = mutableSetOf()
+    private val cleanupSystems: MutableSet<CleanupSystem> = mutableSetOf()
+
+    operator fun plusAssign(system: System) {
+        if (system is InitializeSystem)
+            system.initialize()
+
+        if (system is ExecuteSystem)
+            executeSystems.add(system)
+
+        if (system is CleanupSystem)
+            cleanupSystems.add(system)
+    }
+
+    operator fun minusAssign(system: System) {
+        if (system is ExecuteSystem)
+            executeSystems.remove(system)
+
+        if (system is CleanupSystem)
+            cleanupSystems.remove(system)
+    }
+
+    fun update(deltaTime: Float) {
+        for (system in executeSystems.iterator())
+            launch { system.execute(deltaTime) }
+
+        for (system in cleanupSystems.iterator())
+            launch { system.cleanup() }
+    }
+}
