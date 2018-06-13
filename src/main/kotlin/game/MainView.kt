@@ -1,14 +1,20 @@
 package game
 
+import ecs.Entity
 import ecs.Pool
 import ecs.Systems
-import game.components.Position
-import game.components.Sprite
+import game.systems.DestroyOffScreenEntitySystem
+import game.systems.MovementSystem
 import game.systems.RenderSystem
+import game.systems.SpawnSpriteSystem
+import game.util.Time
 import javafx.application.Application
+import javafx.geometry.BoundingBox
+import javafx.geometry.Bounds
 import javafx.scene.canvas.Canvas
+import javafx.scene.control.Label
 import tornadofx.*
-import java.util.*
+import java.lang.System.currentTimeMillis
 import kotlin.concurrent.timer
 
 const val APP_VERSION = 0.1
@@ -19,47 +25,48 @@ class UppercutApp : App() {
 
 class MainView : View("Project Uppercut v$APP_VERSION") {
     lateinit var mainCanvas: Canvas
+    lateinit var fpsText: Label
 
-    override val root = gridpane {
-        mainCanvas = canvas {
-            width = 800.0
-            height = 600.0
+    val bounds: Bounds = BoundingBox(0.0, 0.0, 800.0, 600.0)
+
+    override val root = borderpane {
+        top = hbox {
+            fpsText = label()
         }
+        mainCanvas = canvas {
+            width = bounds.width
+            height = bounds.height
+        }
+        center = mainCanvas
     }
 
     init {
 
-        Systems += RenderSystem(mainCanvas)
+        Entity.MAX_COMPONENTS = 8
 
+        val renderer =  RenderSystem(mainCanvas)
+        Systems += MovementSystem(bounds)
+        Systems += DestroyOffScreenEntitySystem
+        Systems += SpawnSpriteSystem(bounds)
 
-        val rng = Random()
-        val w = mainCanvas.width
-        val h = mainCanvas.height
+        var currentTime = currentTimeMillis()
+        timer(period = 16L) {
+            val newTime = currentTimeMillis()
+            val delta = (newTime - currentTime) * 0.001
+            currentTime = newTime
+            Time.deltaTime = delta
 
-
-        for (i in 0 until 1000) {
-            Pool.entity {
-                add<Sprite> { fileName = "hexagon.png" }
-                add<Position> {
-                    x = rng.nextDouble() * w
-                    y = rng.nextDouble() * h
-                }
+            runAsync {
+                Systems.update(delta)
+            } ui {
+                renderer.execute(delta)
+                fpsText.text = "FPS: ${"%.1f".format(Time.framesPerSecond)}"
             }
         }
-
-        var currentTime = java.lang.System.currentTimeMillis()
-        timer(period = 1000 / 30) {
-            val newTime = scheduledExecutionTime()
-            val frameTime = newTime - currentTime
-            currentTime = newTime
-
-            Systems.update(frameTime * 0.001f)
-        }
-
-
     }
 }
 
 fun main(args: Array<String>) {
     Application.launch(UppercutApp::class.java, *args)
+    System.exit(0)
 }

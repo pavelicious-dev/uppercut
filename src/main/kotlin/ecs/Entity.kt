@@ -45,6 +45,11 @@ class Entity internal constructor(val index: Int) {
         add(component)
     }
 
+    inline fun <reified T : Component> has(): Boolean {
+        val componentIndex = Mapper.indexFor(T::class)
+        return components[componentIndex] != null
+    }
+
     inline fun <reified T : Component> get(): T {
         val componentIndex = Mapper.indexFor(T::class)
         return components[componentIndex] as T

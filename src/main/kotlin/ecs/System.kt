@@ -1,6 +1,7 @@
 package ecs
 
 import kotlinx.coroutines.experimental.launch
+import tornadofx.*
 import java.util.*
 import kotlin.concurrent.fixedRateTimer
 
@@ -11,7 +12,7 @@ interface InitializeSystem : System {
 }
 
 interface ExecuteSystem : System {
-    fun execute(deltaTime: Float)
+    fun execute(deltaTime: Double)
 }
 
 interface CleanupSystem : System {
@@ -19,16 +20,16 @@ interface CleanupSystem : System {
 }
 
 interface ReactiveSystem {
-    val entities: Set<Entity>
+    val entities: List<Entity>
 }
 
 interface IterateSystem : ReactiveSystem, ExecuteSystem {
-    override fun execute(deltaTime: Float) {
+    override fun execute(deltaTime: Double) {
         for (entity in entities)
             launch { processEntity(entity, deltaTime) }
     }
 
-    fun processEntity(entity: Entity, deltaTime: Float)
+    fun processEntity(entity: Entity, deltaTime: Double)
 }
 
 abstract class TimedSystem(val period: Long, val delay: Long = 0L) : InitializeSystem {
@@ -67,11 +68,13 @@ object Systems {
             cleanupSystems.remove(system)
     }
 
-    fun update(deltaTime: Float) {
-        for (system in executeSystems.iterator())
-            launch { system.execute(deltaTime) }
+    fun update(deltaTime: Double) {
+        for (system in executeSystems)
+            system.execute(deltaTime)
 
-        for (system in cleanupSystems.iterator())
-            launch { system.cleanup() }
+        for (system in cleanupSystems)
+            system.cleanup()
+
+        Pool.cleanup()
     }
 }

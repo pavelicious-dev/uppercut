@@ -1,14 +1,14 @@
 package ecs
 
-import kotlinx.coroutines.experimental.launch
 import java.util.*
 import kotlin.reflect.KClass
 import kotlin.reflect.full.createInstance
 
 object Pool {
-    private val entities: MutableSet<Entity> = mutableSetOf()
-    private val families: HashMap<BitSet, MutableSet<Entity>> = hashMapOf()
+    private val entities: MutableList<Entity> = mutableListOf()
+    private val families: HashMap<BitSet, MutableList<Entity>> = hashMapOf()
     private var entityIndex = 0
+    private val entitiesToDestroy: MutableList<Entity> = mutableListOf()
 
     val onEntityAdded: Event<EntityAdded> = Event()
     val onEntityRemoved: Event<EntityRemoved> = Event()
@@ -16,6 +16,7 @@ object Pool {
 
     // TODO reuse entities (of the same family?)
     val entity: Entity
+        @Synchronized
         get() {
             val entity = Entity(entityIndex++)
 
@@ -24,52 +25,81 @@ object Pool {
             entity.onComponentRemoved += { source, arguments ->
                 updateFamilyMempership(source as Entity, arguments) }
 
-            entities.add(entity)
+            safeAdd(entities, entity)
             onEntityAdded.dispatch(this, EntityAdded(entity))
 
             return entity
         }
 
+    @Synchronized
     inline fun entity(init: Entity.() -> Unit): Entity {
         return entity.apply(init)
     }
 
-    fun destroy(entity: Entity) {
-        onEntityRemoved.dispatch(this, EntityRemoved(entity))
-        entities.remove(entity)
-        families.asSequence()
-                .filter { Mapper.belongsToFamily(entity, it.key) }
-                .forEach { it.value.remove(entity) }
+    @Synchronized
+    fun destroy(entity: Entity) = entitiesToDestroy.add(entity)
+
+    @Synchronized
+    fun family(vararg components: KClass<out Component>): List<Entity> {
+        val family = Family.of(*components)
+        return family(family)
     }
 
-    fun destroyAll(entities: Set<Entity>) {
-        for (entity in entities.iterator())
-            launch { destroy(entity) }
+    @Synchronized
+    fun family(family: Family) : List<Entity> {
+        val familyBits = family.componentBits
+        return families.getOrPut(familyBits, {
+            entities.asSequence()
+                    .filter { Mapper.belongsToFamily(it, familyBits) }
+                    .toMutableList()
+        }).toList()
     }
 
-    fun family(vararg componentClasses: KClass<out Component>): Set<Entity> =
-            family(Mapper.bitsFor(*componentClasses))
-
-    fun family(family: Family) = family(family.componentBits)
-
-    private fun family(bits: BitSet): MutableSet<Entity> {
-        return families.getOrPut(bits, { entities
-                .filter { Mapper.belongsToFamily(it, bits) }
-                .toMutableSet() })
-    }
-
+    @Synchronized
     internal fun updateFamilyMempership(entity: Entity, arguments: ComponentArguments) {
         when (arguments) {
             is ComponentAdded -> families.asSequence()
                     .filter { Mapper.belongsToFamily(entity, it.key)}
-                    .forEach { it.value.add(entity) }
+                    .forEach { (_, family) -> safeAdd(family, entity) }
 
             is ComponentRemoved, AllComponentsRemoved -> families.asSequence()
                     .filter { !Mapper.belongsToFamily(entity, it.key) }
-                    .forEach { it.value.remove(entity) }
+                    .forEach { (_, family) -> safeRemove(family, entity) }
         }
     }
 
+    @Synchronized
+    private fun safeAdd(entities: MutableList<Entity>, entity: Entity) {
+        val iterator = entities.listIterator()
+        while (iterator.hasNext()) {
+            if (iterator.next() == entity)
+                return
+        }
+        iterator.add(entity)
+    }
+
+    @Synchronized
+    private fun safeRemove(entities: MutableList<Entity>, entity: Entity) {
+        val iterator = entities.listIterator()
+        while (iterator.hasNext()) {
+            if (iterator.next() == entity) {
+                iterator.remove()
+                return
+            }
+        }
+    }
+
+    @Synchronized
+    fun cleanup() {
+        for (entity in entitiesToDestroy) {
+            onEntityRemoved.dispatch(this, EntityRemoved(entity))
+            safeRemove(entities, entity)
+            families.asSequence()
+                    .filter { Mapper.belongsToFamily(entity, it.key) }
+                    .forEach { (_, family) -> safeRemove(family, entity) }
+        }
+        entitiesToDestroy.clear()
+    }
 }
 
 infix fun Entity.ofFamily(family: Family): Entity {
