@@ -6,9 +6,12 @@ import game.components.*
 import game.util.Random
 import javafx.geometry.Bounds
 
-class SpawnSpriteSystem(val bounds: Bounds) : TimedSystem(2000L) {
+class SpawnEnemySystem(val bounds: Bounds) : TimedSystem(2000L) {
     override fun tick() {
-        val hex = Pool.entity {
+        Pool.entity {
+            add<Enemy> {}
+            add<Shooter> {}
+
             add<Sprite> {fileName = "enemy-ship.png" }
             add<Position> {
                 x = Random.range(bounds.minX, bounds.maxX)
@@ -22,8 +25,7 @@ class SpawnSpriteSystem(val bounds: Bounds) : TimedSystem(2000L) {
                 horizontal = Random.range(-50.0, 50.0)
                 vertical = Random.range(-50.0, 50.0)
             }
-            add<Rotation> { degrees = Random.range(0.0, 359.9) }
+            add<Rotation> { }
         }
-        println("Entity spawned: $hex")
     }
 }

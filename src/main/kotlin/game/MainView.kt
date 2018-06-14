@@ -39,7 +39,7 @@ class MainView : View("Project Uppercut v$APP_VERSION") {
     }
 
     init {
-        Entity.MAX_COMPONENTS = 8
+        Entity.MAX_COMPONENTS = 16
 
         initializeSytems()
 
@@ -51,7 +51,8 @@ class MainView : View("Project Uppercut v$APP_VERSION") {
         Systems += MovementSystem(bounds)
         Systems += ControlSystem(screen, bounds)
         Systems += DestroyOffScreenEntitySystem
-        Systems += SpawnSpriteSystem(bounds)
+        Systems += SpawnEnemySystem(bounds)
+        Systems += TargetPlayerSystem
     }
 
     private fun runGameLoop(renderer: RenderSystem) {

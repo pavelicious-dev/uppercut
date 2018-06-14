@@ -55,6 +55,7 @@ class ControlSystem(val pane: Pane, val bounds: Bounds) : ExecuteSystem {
     }
 
     private fun initializePlayer() {
+        player.add<Player> {}
         player.add<Velocity> {}
 
         with (player.get<Sprite>()) {
