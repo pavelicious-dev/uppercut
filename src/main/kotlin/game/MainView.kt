@@ -54,6 +54,7 @@ class MainView : View("Project Uppercut v$APP_VERSION") {
         Systems += DestroyOffScreenEntitySystem
         Systems += SpawnEnemySystem(bounds)
         Systems += TargetPlayerSystem
+        Systems += ShootingSystem()
     }
 
     private fun runGameLoop(renderer: RenderSystem) {
