@@ -1,6 +1,9 @@
 package game.systems
 
-import ecs.*
+import ecs.Entity
+import ecs.ExecuteSystem
+import ecs.Pool
+import ecs.ReactiveSystem
 import game.components.OffScreen
 import game.components.Position
 import game.components.Size

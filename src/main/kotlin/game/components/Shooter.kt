@@ -1,7 +1,11 @@
 package game.components
 
 import ecs.Component
+import java.util.*
+import kotlin.concurrent.fixedRateTimer
+import kotlin.concurrent.timer
 
 data class Shooter(var cooldown: Double = 1.0,
                    var canShoot: Boolean = true,
-                   var target: Position = Position()) : Component
+                   var target: Position = Position(),
+                   val timer: Timer = Timer()) : Component

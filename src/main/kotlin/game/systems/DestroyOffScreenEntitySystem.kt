@@ -8,7 +8,7 @@ object DestroyOffScreenEntitySystem : ReactiveSystem, CleanupSystem {
         get() = Pool.family(OffScreen::class)
 
     override fun cleanup() {
-        for (entity in entities.listIterator()) {
+        for (entity in entities) {
             println("Entity destroyed: $entity")
             entity.destroy()
         }
