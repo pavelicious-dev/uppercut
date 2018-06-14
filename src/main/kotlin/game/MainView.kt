@@ -1,18 +1,15 @@
 package game
 
 import ecs.Entity
-import ecs.Pool
 import ecs.Systems
-import game.systems.DestroyOffScreenEntitySystem
-import game.systems.MovementSystem
-import game.systems.RenderSystem
-import game.systems.SpawnSpriteSystem
+import game.systems.*
+import game.util.Settings
 import game.util.Time
 import javafx.application.Application
 import javafx.geometry.BoundingBox
 import javafx.geometry.Bounds
-import javafx.scene.canvas.Canvas
 import javafx.scene.control.Label
+import javafx.scene.layout.Pane
 import tornadofx.*
 import java.lang.System.currentTimeMillis
 import kotlin.concurrent.timer
@@ -24,7 +21,7 @@ class UppercutApp : App() {
 }
 
 class MainView : View("Project Uppercut v$APP_VERSION") {
-    lateinit var mainCanvas: Canvas
+    lateinit var screen: Pane
     lateinit var fpsText: Label
 
     val bounds: Bounds = BoundingBox(0.0, 0.0, 800.0, 600.0)
@@ -32,23 +29,32 @@ class MainView : View("Project Uppercut v$APP_VERSION") {
     override val root = borderpane {
         top = hbox {
             fpsText = label()
+            spacer {  }
+            checkbox("Draw Bounds", Settings.debugDraw) {
+                isFocusTraversable = false
+            }
         }
-        mainCanvas = canvas {
-            width = bounds.width
-            height = bounds.height
-        }
-        center = mainCanvas
+        screen = Pane()
+        center = screen
     }
 
     init {
-
         Entity.MAX_COMPONENTS = 8
 
-        val renderer =  RenderSystem(mainCanvas)
+        initializeSytems()
+
+        val renderer = RenderSystem(screen, bounds)
+        runGameLoop(renderer)
+    }
+
+    private fun initializeSytems() {
         Systems += MovementSystem(bounds)
+        Systems += ControlSystem(screen, bounds)
         Systems += DestroyOffScreenEntitySystem
         Systems += SpawnSpriteSystem(bounds)
+    }
 
+    private fun runGameLoop(renderer: RenderSystem) {
         var currentTime = currentTimeMillis()
         timer(period = 16L) {
             val newTime = currentTimeMillis()
@@ -60,7 +66,10 @@ class MainView : View("Project Uppercut v$APP_VERSION") {
                 Systems.update(delta)
             } ui {
                 renderer.execute(delta)
-                fpsText.text = "FPS: ${"%.1f".format(Time.framesPerSecond)}"
+                fpsText.text = "FPS: ${"%.0f".format(Time.framesPerSecond)}"
+
+                if (!screen.isFocused)
+                    screen.requestFocus()
             }
         }
     }

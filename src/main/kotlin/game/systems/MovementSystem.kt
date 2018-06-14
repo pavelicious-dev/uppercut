@@ -20,12 +20,8 @@ class MovementSystem(val bounds: Bounds) : ReactiveSystem, ExecuteSystem {
             position.x += velocity.horizontal * deltaTime
             position.y += velocity.vertical * deltaTime
 
-            if (position.x >= bounds.width
-                    || position.x - size.width < bounds.minX
-                    || position.y >= bounds.height
-                    || position.y - size.height < bounds.minY) {
+            if (!bounds.intersects(position.x, position.y, size.width, size.height))
                 entity.add<OffScreen> {}
-            }
         }
     }
 }
