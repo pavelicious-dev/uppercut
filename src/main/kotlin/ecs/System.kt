@@ -70,10 +70,10 @@ object Systems {
 
     fun update(deltaTime: Double) {
         for (system in executeSystems)
-            system.execute(deltaTime)
+            launch { system.execute(deltaTime) }
 
         for (system in cleanupSystems)
-            system.cleanup()
+            launch { system.cleanup() }
 
         Pool.cleanup()
     }

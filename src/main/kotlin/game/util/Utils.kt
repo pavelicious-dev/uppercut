@@ -1,6 +1,7 @@
 package game.util
 
 import game.components.Position
+import javafx.geometry.Point2D
 import kotlin.math.atan2
 
 object Utils {
@@ -13,5 +14,10 @@ object Utils {
             degrees = 360.0 - (-degrees)
 
         return degrees
+    }
+
+    fun normalizedDirection(from: Position, to: Position): Point2D {
+        val direction = Point2D(to.x - from.x, to.y - from.y)
+        return direction.normalize()
     }
 }

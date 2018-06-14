@@ -36,7 +36,6 @@ class ControlSystem(val pane: Pane, val bounds: Bounds) : ExecuteSystem {
             mousePosition.y = it.y
         }
         pane.onMouseClicked = EventHandler {
-            println("Mouse clicked")
             if (player.get<Shooter>().canShoot)
                 player.add<Shot> {}
         }
@@ -61,7 +60,7 @@ class ControlSystem(val pane: Pane, val bounds: Bounds) : ExecuteSystem {
     private fun initializePlayer() {
         player.add<Player> {}
         player.add<Velocity> {}
-        player.add<Shooter> {}
+        player.add<Shooter> { cooldown = 200L }
 
         with(player.get<Sprite>()) {
             fileName = "player-ship.png"

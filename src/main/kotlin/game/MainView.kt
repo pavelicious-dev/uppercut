@@ -6,7 +6,6 @@ import game.systems.*
 import game.util.Settings
 import game.util.Time
 import javafx.application.Application
-import javafx.event.EventHandler
 import javafx.geometry.BoundingBox
 import javafx.geometry.Bounds
 import javafx.scene.control.Label
@@ -53,8 +52,8 @@ class MainView : View("Project Uppercut v$APP_VERSION") {
         Systems += ControlSystem(screen, bounds)
         Systems += DestroyOffScreenEntitySystem
         Systems += SpawnEnemySystem(bounds)
-        Systems += TargetPlayerSystem
-        Systems += ShootingSystem()
+        Systems += TargetAndShootAtPlayerSystem
+        Systems += ShootingSystem
     }
 
     private fun runGameLoop(renderer: RenderSystem) {
