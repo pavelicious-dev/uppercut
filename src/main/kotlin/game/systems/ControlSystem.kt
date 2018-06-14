@@ -35,7 +35,11 @@ class ControlSystem(val pane: Pane, val bounds: Bounds) : ExecuteSystem {
             mousePosition.x = it.x
             mousePosition.y = it.y
         }
-        pane.onMouseClicked = EventHandler { println("Mouse clicked") }
+        pane.onMouseClicked = EventHandler {
+            println("Mouse clicked")
+            if (player.get<Shooter>().canShoot)
+                player.add<Shot> {}
+        }
         pane.onKeyPressed = EventHandler {
             when (it.code) {
                 KeyCode.A -> horizontalVelocity = -playerSpeed
@@ -57,16 +61,17 @@ class ControlSystem(val pane: Pane, val bounds: Bounds) : ExecuteSystem {
     private fun initializePlayer() {
         player.add<Player> {}
         player.add<Velocity> {}
+        player.add<Shooter> {}
 
-        with (player.get<Sprite>()) {
+        with(player.get<Sprite>()) {
             fileName = "player-ship.png"
             layer = 2
         }
-        with (player.get<Size>()) {
+        with(player.get<Size>()) {
             width = 56.0
             height = 38.0
         }
-        with (player.get<Position>()) {
+        with(player.get<Position>()) {
             val size = player.get<Size>()
             x = bounds.width / 2.0 - size.width / 2.0
             y = bounds.height / 2.0 - size.height / 2.0
@@ -74,11 +79,14 @@ class ControlSystem(val pane: Pane, val bounds: Bounds) : ExecuteSystem {
     }
 
     override fun execute(deltaTime: Double) {
-        with (player.get<Velocity>()) {
+        with(player.get<Shooter>()) {
+            target = mousePosition
+        }
+        with(player.get<Velocity>()) {
             horizontal = horizontalVelocity
             vertical = verticalVelocity
         }
-        with (player.get<Rotation>()) {
+        with(player.get<Rotation>()) {
             val position = player.get<Position>()
             degrees = Utils.angleBetween(position, mousePosition)
         }
