@@ -5,14 +5,11 @@ import ecs.ExecuteSystem
 import ecs.Pool
 import ecs.ReactiveSystem
 import game.components.Collider
-import game.components.Collision
 import game.components.CollisionEnter
 import game.components.CollisionExit
-import generated.addCollision
 import generated.collider
-import generated.hasCollision
 
-object CollisionSystem : ReactiveSystem, ExecuteSystem {
+object CollisionDetection : ReactiveSystem, ExecuteSystem {
     override val entities: List<Entity>
         get() = Pool.family(Collider::class)
 

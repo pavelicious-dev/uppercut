@@ -53,12 +53,12 @@ class MainView : View("Project Uppercut v$APP_VERSION") {
     private fun initializeSytems() {
         Systems += MovementSystem(bounds)
         Systems += ControlSystem(screen, bounds)
-        Systems += DestroyOffScreenEntitySystem
+        Systems += DestroyOffScreenEntities
         Systems += DestroyEnemiesHit
         Systems += SpawnEnemySystem(bounds)
         Systems += TargetAndShootAtPlayerSystem
         Systems += ShootingSystem
-        Systems += CollisionSystem
+        Systems += CollisionDetection
     }
 
     private fun runGameLoop(renderer: RenderSystem) {

@@ -10,15 +10,12 @@ import game.components.Size
 import game.components.Sprite
 import game.families.Renderable
 import game.util.Settings
-import generated.hasCollision
 import generated.isEnemy
-import generated.isPlayer
 import javafx.geometry.Bounds
 import javafx.scene.canvas.Canvas
 import javafx.scene.image.Image
 import javafx.scene.layout.StackPane
 import javafx.scene.paint.Color
-import tornadofx.*
 
 class RenderSystem(screen: StackPane, val bounds: Bounds) : ExecuteSystem, ReactiveSystem {
     private val cachedImages: HashMap<String, Image> = hashMapOf()

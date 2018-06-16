@@ -14,19 +14,21 @@ object ShootingSystem : ReactiveSystem, ExecuteSystem {
 
     override fun execute(deltaTime: Double) {
         for (entity in entities) {
-            if (!entity.onComponentAdded.hasListener(shotEventHandler))
-                entity.onComponentAdded += shotEventHandler
+            val shooter = entity.shooter
+            shooter.onShotFired += shotEventHandler
         }
     }
 
-    private val shotEventHandler: EventListener<ComponentAdded> = { source, args ->
-        if (args.component is Shooting) {
-            val entity = source as Entity
-            entity.isShooting = false
+    private val shotEventHandler: EventListener<ShotFired> = { source, args ->
+        val entity = source as Entity
+        val shooter = entity.shooter
 
-            spawnProjectile(entity)
-            handleCooldown(entity.get())
-        }
+        spawnProjectile(entity)
+
+        shooter.canShoot = false
+        Timer().schedule(shooter.cooldown, {
+            shooter.canShoot = true
+        })
     }
 
     private fun spawnProjectile(entity: Entity) {
@@ -35,10 +37,10 @@ object ShootingSystem : ReactiveSystem, ExecuteSystem {
         val shooter = entity.get<Shooter>()
 
         Pool.entity {
-            add<Sprite> {
+            addSprite {
                 fileName = if (entity.isPlayer) "laser-blue.png" else "laser-red.png"
             }
-            add<Size> {
+            addSize{
                 width = 4.5
                 height = 18.5
             }
@@ -47,28 +49,21 @@ object ShootingSystem : ReactiveSystem, ExecuteSystem {
 
             addCollider {  }
 
-            add<Position> {
+            addPosition {
                 x = position.x
                 y = position.y
             }
-            add<Rotation> {
+            addRotation {
                 degrees = rotation.degrees
             }
 
             // TODO refactor into Speed component or something
             val speed = if (entity.isPlayer) 200.0 else 100.0
             val direction = Utils.normalizedDirection(position, shooter.target)
-            add<Velocity> {
+            addVelocity {
                 horizontal = direction.x * speed
                 vertical = direction.y * speed
             }
         }
-    }
-
-    private fun handleCooldown(shooter: Shooter) {
-        shooter.canShoot = false
-        Timer().schedule(shooter.cooldown, {
-            shooter.canShoot = true
-        })
     }
 }

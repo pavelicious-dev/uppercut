@@ -6,6 +6,7 @@ import ecs.Pool
 import ecs.ReactiveSystem
 import game.components.*
 import game.util.Utils
+import generated.position
 import generated.rotation
 import generated.shooter
 
@@ -17,13 +18,11 @@ object TargetAndShootAtPlayerSystem : ReactiveSystem, ExecuteSystem {
 
     override fun execute(deltaTime: Double) {
         for (entity in entities) {
-            with (entity.rotation) {
-                degrees = Utils.angleBetween(entity.get(), player.get())
-            }
-            with (entity.shooter) {
-                target = player.get()
-                if (canShoot)
-                    entity.add<Shooting> {}
+            with(entity) {
+                rotation.degrees = Utils.angleBetween(position, player.position)
+                shooter.target = player.position
+                if (shooter.canShoot)
+                    shooter.onShotFired.dispatch(this, ShotFired)
             }
         }
     }

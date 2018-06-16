@@ -12,22 +12,20 @@ import kotlin.reflect.KClass
 
 
 /* Exact Component Number and indexed Types */
-const val MAX_COMPONENTS = 14
+const val MAX_COMPONENTS = 12
 val COMPONENT_TYPES: HashMap<KClass<out Component>, Int> = hashMapOf(
 	Collider::class to 0,
-	Collision::class to 1,
-	Damagable::class to 2,
-	Enemy::class to 3,
-	OffScreen::class to 4,
-	Player::class to 5,
-	Position::class to 6,
-	Projectile::class to 7,
-	Rotation::class to 8,
-	Shooter::class to 9,
-	Shooting::class to 10,
-	Size::class to 11,
-	Sprite::class to 12,
-	Velocity::class to 13
+	Damagable::class to 1,
+	Enemy::class to 2,
+	OffScreen::class to 3,
+	Player::class to 4,
+	Position::class to 5,
+	Projectile::class to 6,
+	Rotation::class to 7,
+	Shooter::class to 8,
+	Size::class to 9,
+	Sprite::class to 10,
+	Velocity::class to 11
 )
 
 val KClass<out Component>.index
@@ -41,12 +39,6 @@ val Entity.hasCollider: Boolean
     get() = hasComponent<Collider>()
 val Entity.collider: Collider
     get() = get<Collider>()
-
-fun Entity.addCollision(init: Collision.() -> Unit) = add<Collision>(init)
-val Entity.hasCollision: Boolean
-    get() = hasComponent<Collision>()
-val Entity.collision: Collision
-    get() = get<Collision>()
 
 var Entity.isDamagable: Boolean
     get() = hasComponent<Damagable>()
@@ -85,10 +77,6 @@ val Entity.hasShooter: Boolean
     get() = hasComponent<Shooter>()
 val Entity.shooter: Shooter
     get() = get<Shooter>()
-
-var Entity.isShooting: Boolean
-    get() = hasComponent<Shooting>()
-    set(value) = if (value) add<Shooting> { } else remove<Shooting>()
 
 fun Entity.addSize(init: Size.() -> Unit) = add<Size>(init)
 val Entity.hasSize: Boolean

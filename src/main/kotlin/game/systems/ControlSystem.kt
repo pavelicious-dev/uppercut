@@ -37,8 +37,9 @@ class ControlSystem(private val pane: Pane, private val bounds: Bounds) : Execut
             mousePosition.y = it.y
         }
         pane.onMouseClicked = EventHandler {
-            if (controllable.shooter.canShoot)
-                controllable.isShooting = true
+            val shooter = controllable.shooter
+            if (shooter.canShoot)
+                shooter.onShotFired.dispatch(controllable, ShotFired)
         }
         pane.onKeyPressed = EventHandler {
             when (it.code) {
@@ -84,16 +85,11 @@ class ControlSystem(private val pane: Pane, private val bounds: Bounds) : Execut
     }
 
     override fun execute(deltaTime: Double) {
-        with(controllable.shooter) {
-            target = mousePosition
-        }
-        with(controllable.velocity) {
-            horizontal = horizontalVelocity
-            vertical = verticalVelocity
-        }
-        with(controllable.rotation) {
-            val position = controllable.position
-            degrees = Utils.angleBetween(position, mousePosition)
+        with(controllable) {
+            shooter.target = mousePosition
+            velocity.horizontal = horizontalVelocity
+            velocity.vertical = verticalVelocity
+            rotation.degrees = Utils.angleBetween(position, mousePosition)
         }
     }
 }

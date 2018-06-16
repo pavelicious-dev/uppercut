@@ -3,7 +3,7 @@ package game.systems
 import ecs.*
 import game.components.OffScreen
 
-object DestroyOffScreenEntitySystem : ReactiveSystem, CleanupSystem {
+object DestroyOffScreenEntities : ReactiveSystem, CleanupSystem {
     override val entities: List<Entity>
         get() = Pool.family(OffScreen::class)
 
