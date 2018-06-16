@@ -25,8 +25,9 @@ private val extensions: String by lazy {
             |fun Entity.add$name(init: $name.() -> Unit) = add<$name>(init)
             |val Entity.has$name: Boolean
             |    get() = hasComponent<$name>()
-            |val Entity.${name.toLowerCase()}: $name
+            |var Entity.${name.toLowerCase()}: $name
             |    get() = get<$name>()
+            |    set(value) = add(value)
             """.trimMargin() else """
             |var Entity.is$name: Boolean
             |    get() = hasComponent<$name>()

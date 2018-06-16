@@ -19,7 +19,7 @@ object ShootingSystem : ReactiveSystem, ExecuteSystem {
         }
     }
 
-    private val shotEventHandler: EventListener<ShotFired> = { source, args ->
+    private val shotEventHandler: EventListener<ShotFired> = { source, _ ->
         val entity = source as Entity
         val shooter = entity.shooter
 

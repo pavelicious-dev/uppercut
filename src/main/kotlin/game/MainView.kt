@@ -51,8 +51,11 @@ class MainView : View("Project Uppercut v$APP_VERSION") {
     }
 
     private fun initializeSytems() {
+
+        Input.pane = screen
+        Systems += Input
         Systems += MovementSystem(bounds)
-        Systems += ControlSystem(screen, bounds)
+        Systems += ControlSystem(bounds)
         Systems += DestroyOffScreenEntities
         Systems += DestroyEnemiesHit
         Systems += SpawnEnemySystem(bounds)

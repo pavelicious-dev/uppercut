@@ -6,4 +6,8 @@ import game.components.Rotation
 import game.components.Size
 import game.components.Sprite
 
-object Renderable : Family(null, Sprite::class, Position::class, Size::class, Rotation::class)
+object Renderable : Family(null,
+        Sprite::class,
+        Position::class,
+        Size::class,
+        Rotation::class)

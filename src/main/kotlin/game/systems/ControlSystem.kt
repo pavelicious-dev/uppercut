@@ -7,55 +7,22 @@ import game.components.*
 import game.families.Renderable
 import game.util.Utils
 import generated.*
-import javafx.event.EventHandler
 import javafx.geometry.Bounds
-import javafx.scene.ImageCursor
-import javafx.scene.image.Image
-import javafx.scene.input.KeyCode
-import javafx.scene.layout.Pane
 
-class ControlSystem(private val pane: Pane, private val bounds: Bounds) : ExecuteSystem {
+class ControlSystem(private val bounds: Bounds) : ExecuteSystem {
 
     private val controllable = Pool.entity ofFamily Renderable
 
     // TODO refactor into component
     private val playerSpeed = 100.0
-    private var horizontalVelocity = 0.0
-    private var verticalVelocity = 0.0
-
-    private var mousePosition = Position()
 
     init {
         initializePlayer()
-        initializeInputEvents()
-    }
 
-    private fun initializeInputEvents() {
-        pane.cursor = ImageCursor(Image("crosshair.png"), 24.0, 23.0)
-        pane.onMouseMoved = EventHandler {
-            mousePosition.x = it.x
-            mousePosition.y = it.y
-        }
-        pane.onMouseClicked = EventHandler {
+        Input.onMouseClicked += { _, _ ->
             val shooter = controllable.shooter
             if (shooter.canShoot)
                 shooter.onShotFired.dispatch(controllable, ShotFired)
-        }
-        pane.onKeyPressed = EventHandler {
-            when (it.code) {
-                KeyCode.A -> horizontalVelocity = -playerSpeed
-                KeyCode.D -> horizontalVelocity = playerSpeed
-                KeyCode.W -> verticalVelocity = -playerSpeed
-                KeyCode.S -> verticalVelocity = playerSpeed
-                else -> it.consume()
-            }
-        }
-        pane.onKeyReleased = EventHandler {
-            when (it.code) {
-                KeyCode.A, KeyCode.D -> horizontalVelocity = 0.0
-                KeyCode.W, KeyCode.S -> verticalVelocity = 0.0
-                else -> it.consume()
-            }
         }
     }
 
@@ -85,11 +52,13 @@ class ControlSystem(private val pane: Pane, private val bounds: Bounds) : Execut
     }
 
     override fun execute(deltaTime: Double) {
+        val horizontal = Input.horizontal * playerSpeed
+        val vertical = Input.vertical * playerSpeed
+
         with(controllable) {
-            shooter.target = mousePosition
-            velocity.horizontal = horizontalVelocity
-            velocity.vertical = verticalVelocity
-            rotation.degrees = Utils.angleBetween(position, mousePosition)
+            shooter.target = Input.mousePosition
+            velocity = Velocity(horizontal, vertical)
+            rotation.degrees = Utils.angleBetween(position, Input.mousePosition)
         }
     }
 }

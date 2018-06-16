@@ -37,8 +37,9 @@ val KClass<out Component>.index
 fun Entity.addCollider(init: Collider.() -> Unit) = add<Collider>(init)
 val Entity.hasCollider: Boolean
     get() = hasComponent<Collider>()
-val Entity.collider: Collider
+var Entity.collider: Collider
     get() = get<Collider>()
+    set(value) = add(value)
 
 var Entity.isDamagable: Boolean
     get() = hasComponent<Damagable>()
@@ -59,8 +60,9 @@ var Entity.isPlayer: Boolean
 fun Entity.addPosition(init: Position.() -> Unit) = add<Position>(init)
 val Entity.hasPosition: Boolean
     get() = hasComponent<Position>()
-val Entity.position: Position
+var Entity.position: Position
     get() = get<Position>()
+    set(value) = add(value)
 
 var Entity.isProjectile: Boolean
     get() = hasComponent<Projectile>()
@@ -69,29 +71,34 @@ var Entity.isProjectile: Boolean
 fun Entity.addRotation(init: Rotation.() -> Unit) = add<Rotation>(init)
 val Entity.hasRotation: Boolean
     get() = hasComponent<Rotation>()
-val Entity.rotation: Rotation
+var Entity.rotation: Rotation
     get() = get<Rotation>()
+    set(value) = add(value)
 
 fun Entity.addShooter(init: Shooter.() -> Unit) = add<Shooter>(init)
 val Entity.hasShooter: Boolean
     get() = hasComponent<Shooter>()
-val Entity.shooter: Shooter
+var Entity.shooter: Shooter
     get() = get<Shooter>()
+    set(value) = add(value)
 
 fun Entity.addSize(init: Size.() -> Unit) = add<Size>(init)
 val Entity.hasSize: Boolean
     get() = hasComponent<Size>()
-val Entity.size: Size
+var Entity.size: Size
     get() = get<Size>()
+    set(value) = add(value)
 
 fun Entity.addSprite(init: Sprite.() -> Unit) = add<Sprite>(init)
 val Entity.hasSprite: Boolean
     get() = hasComponent<Sprite>()
-val Entity.sprite: Sprite
+var Entity.sprite: Sprite
     get() = get<Sprite>()
+    set(value) = add(value)
 
 fun Entity.addVelocity(init: Velocity.() -> Unit) = add<Velocity>(init)
 val Entity.hasVelocity: Boolean
     get() = hasComponent<Velocity>()
-val Entity.velocity: Velocity
+var Entity.velocity: Velocity
     get() = get<Velocity>()
+    set(value) = add(value)
