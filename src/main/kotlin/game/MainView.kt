@@ -1,5 +1,6 @@
 package game
 
+import ecs.Pool
 import ecs.Systems
 import game.systems.*
 import game.util.Settings
@@ -8,7 +9,7 @@ import javafx.application.Application
 import javafx.geometry.BoundingBox
 import javafx.geometry.Bounds
 import javafx.scene.control.Label
-import javafx.scene.layout.Pane
+import javafx.scene.layout.StackPane
 import tornadofx.*
 import java.lang.System.currentTimeMillis
 import kotlin.concurrent.timer
@@ -20,20 +21,25 @@ class UppercutApp : App() {
 }
 
 class MainView : View("Project Uppercut v$APP_VERSION") {
-    lateinit var screen: Pane
+    lateinit var screen: StackPane
     lateinit var fpsText: Label
+    lateinit var entityText: Label
 
-    val bounds: Bounds = BoundingBox(0.0, 0.0, 800.0, 600.0)
+    private val bounds: Bounds = BoundingBox(0.0, 0.0, 800.0, 600.0)
 
     override val root = borderpane {
+        prefWidth = bounds.width
+        prefHeight = bounds.height + 20.0
         top = hbox {
             fpsText = label()
+            spacer {  }
+            entityText = label()
             spacer {  }
             checkbox("Draw Bounds", Settings.debugDraw) {
                 isFocusTraversable = false
             }
         }
-        screen = Pane()
+        screen = StackPane()
         center = screen
     }
 
@@ -48,9 +54,11 @@ class MainView : View("Project Uppercut v$APP_VERSION") {
         Systems += MovementSystem(bounds)
         Systems += ControlSystem(screen, bounds)
         Systems += DestroyOffScreenEntitySystem
+        Systems += DestroyEnemiesHit
         Systems += SpawnEnemySystem(bounds)
         Systems += TargetAndShootAtPlayerSystem
         Systems += ShootingSystem
+        Systems += CollisionSystem
     }
 
     private fun runGameLoop(renderer: RenderSystem) {
@@ -65,12 +73,16 @@ class MainView : View("Project Uppercut v$APP_VERSION") {
                 Systems.update(delta)
             } ui {
                 renderer.execute(delta)
-                fpsText.text = "FPS: ${"%.0f".format(Time.framesPerSecond)}"
-
+                updateUI()
                 if (!screen.isFocused)
                     screen.requestFocus()
             }
         }
+    }
+
+    private fun updateUI() {
+        fpsText.text = "FPS: ${"%.0f".format(Time.framesPerSecond)}"
+        entityText.text = "Entities: ${Pool.entities.size}"
     }
 }
 

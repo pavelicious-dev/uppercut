@@ -21,22 +21,17 @@ private val types: String by lazy {
 private val extensions: String by lazy {
     components.joinToString(separator = "\n\n") {
         val name = it.simpleName!!
-        val checkPrefix = if (it.isData) "has" else "is"
-        val addPrefix = if (it.isData) "add" else "markAs"
-        val initializer = if (it.isData) "init: $name.() -> Unit" else ""
-        val addCall = if (it.isData) "(init)" else " { }"
-        val getter = if (it.isData) """
+        if (it.isData) """
+            |fun Entity.add$name(init: $name.() -> Unit) = add<$name>(init)
+            |val Entity.has$name: Boolean
+            |    get() = hasComponent<$name>()
             |val Entity.${name.toLowerCase()}: $name
-            |   get() = get<$name>()
-            |
-        """.trimMargin() else ""
-
-        """
-            |fun Entity.$addPrefix$name($initializer) = add<$name>$addCall
-            |val Entity.$checkPrefix$name: Boolean
-            |   get() = hasComponent<$name>()
-            |$getter
-        """.trimMargin()
+            |    get() = get<$name>()
+            """.trimMargin() else """
+            |var Entity.is$name: Boolean
+            |    get() = hasComponent<$name>()
+            |    set(value) = if (value) add<$name> { } else remove<$name>()
+            """.trimMargin()
 }}
 
 private val content: String by lazy { """
@@ -60,7 +55,7 @@ private val content: String by lazy { """
         |)
         |
         |val KClass<out Component>.index
-        |   get() = COMPONENT_TYPES.getValue(this)
+        |    get() = COMPONENT_TYPES.getValue(this)
         |
         |
         |
@@ -71,6 +66,6 @@ private val content: String by lazy { """
 
 
 fun main(args: Array<String>) {
-    File("src/main/kotlin", "Generated.kt")
+    File("src/main/kotlin", "generated/Generated.kt")
             .apply { writeText(content) }
 }

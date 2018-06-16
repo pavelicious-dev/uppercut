@@ -4,12 +4,14 @@ import ecs.Pool
 import ecs.TimedSystem
 import game.util.Random
 import generated.*
+import javafx.geometry.BoundingBox
 import javafx.geometry.Bounds
 
-class SpawnEnemySystem(private val bounds: Bounds) : TimedSystem(2000L) {
+class SpawnEnemySystem(private val bounds: Bounds) : TimedSystem(1000L) {
     override fun tick() {
         Pool.entity {
-            markAsEnemy()
+            isEnemy = true
+            isDamagable = true
             addShooter {  }
             addSprite {fileName = "enemy-ship.png" }
             addPosition {
@@ -20,6 +22,7 @@ class SpawnEnemySystem(private val bounds: Bounds) : TimedSystem(2000L) {
                 width = 46.0
                 height = 42.0
             }
+            addCollider {  }
             addVelocity {
                 horizontal = Random.range(-50.0, 50.0)
                 vertical = Random.range(-50.0, 50.0)

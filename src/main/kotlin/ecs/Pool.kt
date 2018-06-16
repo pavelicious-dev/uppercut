@@ -5,8 +5,9 @@ import kotlin.reflect.KClass
 import kotlin.reflect.full.createInstance
 
 object Pool {
-    private val entities: MutableList<Entity> = mutableListOf()
-    private val families: HashMap<BitSet, MutableList<Entity>> = hashMapOf()
+    val entities: MutableList<Entity> = mutableListOf()
+    val families: HashMap<BitSet, MutableList<Entity>> = hashMapOf()
+
     private var entityIndex = 0
     private val entitiesToDestroy: MutableList<Entity> = mutableListOf()
 

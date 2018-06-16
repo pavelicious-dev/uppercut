@@ -69,12 +69,13 @@ class Entity internal constructor(private val index: Int) {
     }
 
     override fun toString(): String {
-        val name = if (name.isBlank()) "Entity_$index" else name
-        val componentNames = components.asSequence()
+        return if (name.isBlank()) "Entity_$index" else name
+    }
+
+    fun printComponents(): String {
+        return components.asSequence()
                 .filterNotNull()
                 .map { it::class.simpleName }
-                .toList()
-
-        return "$name, components: $componentNames"
+                .toList().toString()
     }
 }

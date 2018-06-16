@@ -1,26 +1,31 @@
 package game.systems
 
-import ecs.*
+import ecs.Entity
+import ecs.ExecuteSystem
+import ecs.Pool
+import ecs.ReactiveSystem
 import game.components.Position
 import game.components.Rotation
 import game.components.Size
 import game.components.Sprite
 import game.families.Renderable
 import game.util.Settings
+import generated.hasCollision
+import generated.isEnemy
+import generated.isPlayer
 import javafx.geometry.Bounds
 import javafx.scene.canvas.Canvas
 import javafx.scene.image.Image
-import javafx.scene.layout.Pane
+import javafx.scene.layout.StackPane
 import javafx.scene.paint.Color
 import tornadofx.*
 
-class RenderSystem(screen: Pane, bounds: Bounds) : ExecuteSystem, ReactiveSystem {
+class RenderSystem(screen: StackPane, val bounds: Bounds) : ExecuteSystem, ReactiveSystem {
     private val cachedImages: HashMap<String, Image> = hashMapOf()
     private val layers: Array<Canvas> = Array(5, { Canvas(bounds.width, bounds.height) })
 
     init {
-        for (layer in layers)
-            screen.add(layer)
+        screen.children.addAll(layers)
     }
 
     override val entities: List<Entity>
@@ -31,6 +36,10 @@ class RenderSystem(screen: Pane, bounds: Bounds) : ExecuteSystem, ReactiveSystem
             val graphics = layer.graphicsContext2D
             graphics.clearRect(0.0, 0.0, layer.width, layer.height)
         }
+
+        val topLayer = layers.last().graphicsContext2D
+        topLayer.stroke = Color.BLACK
+        topLayer.strokeRect(0.0, 0.0, bounds.width, bounds.height)
 
         for (entity in entities) {
             val sprite = entity.get<Sprite>()
@@ -49,7 +58,7 @@ class RenderSystem(screen: Pane, bounds: Bounds) : ExecuteSystem, ReactiveSystem
             graphics.restore()
 
             if (Settings.debugDraw.value) {
-                graphics.stroke = Color.RED
+                graphics.stroke = if (entity.isEnemy) Color.RED else Color.GREEN
                 graphics.strokeRect(position.x, position.y, size.width, size.height)
             }
         }

@@ -4,6 +4,7 @@ import ecs.*
 import ecs.EventListener
 import game.components.*
 import game.util.Utils
+import generated.*
 import java.util.*
 import kotlin.concurrent.schedule
 
@@ -19,9 +20,9 @@ object ShootingSystem : ReactiveSystem, ExecuteSystem {
     }
 
     private val shotEventHandler: EventListener<ComponentAdded> = { source, args ->
-        if (args.component is Shot) {
+        if (args.component is Shooting) {
             val entity = source as Entity
-            entity.remove<Shot>()
+            entity.isShooting = false
 
             spawnProjectile(entity)
             handleCooldown(entity.get())
@@ -35,12 +36,16 @@ object ShootingSystem : ReactiveSystem, ExecuteSystem {
 
         Pool.entity {
             add<Sprite> {
-                fileName = if (entity.hasComponent<Player>()) "laser-blue.png" else "laser-red.png"
+                fileName = if (entity.isPlayer) "laser-blue.png" else "laser-red.png"
             }
             add<Size> {
                 width = 4.5
                 height = 18.5
             }
+            isProjectile = true
+            isPlayer = entity.isPlayer
+
+            addCollider {  }
 
             add<Position> {
                 x = position.x
@@ -51,7 +56,7 @@ object ShootingSystem : ReactiveSystem, ExecuteSystem {
             }
 
             // TODO refactor into Speed component or something
-            val speed = 100.0
+            val speed = if (entity.isPlayer) 200.0 else 100.0
             val direction = Utils.normalizedDirection(position, shooter.target)
             add<Velocity> {
                 horizontal = direction.x * speed

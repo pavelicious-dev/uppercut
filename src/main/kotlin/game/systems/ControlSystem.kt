@@ -38,7 +38,7 @@ class ControlSystem(private val pane: Pane, private val bounds: Bounds) : Execut
         }
         pane.onMouseClicked = EventHandler {
             if (controllable.shooter.canShoot)
-                controllable.markAsShot()
+                controllable.isShooting = true
         }
         pane.onKeyPressed = EventHandler {
             when (it.code) {
@@ -59,22 +59,27 @@ class ControlSystem(private val pane: Pane, private val bounds: Bounds) : Execut
     }
 
     private fun initializePlayer() {
-        controllable.markAsPlayer()
-        controllable.addVelocity {  }
-        controllable.addShooter { cooldown = 200L }
+        with(controllable) {
+            name = "PLAYER"
+            isPlayer = true
+            addVelocity {  }
+            addShooter { cooldown = 100L }
 
-        with(controllable.sprite) {
-            fileName = "player-ship.png"
-            layer = 2
-        }
-        with(controllable.size) {
-            width = 56.0
-            height = 38.0
-        }
-        with(controllable.position) {
-            val size = controllable.get<Size>()
-            x = bounds.width / 2.0 - size.width / 2.0
-            y = bounds.height / 2.0 - size.height / 2.0
+            with(sprite) {
+                fileName = "player-ship.png"
+                layer = 2
+            }
+            with(size) {
+                width = 56.0
+                height = 38.0
+            }
+            addCollider {  }
+
+            with(position) {
+                val size = controllable.get<Size>()
+                x = bounds.width / 2.0 - size.width / 2.0
+                y = bounds.height / 2.0 - size.height / 2.0
+            }
         }
     }
 

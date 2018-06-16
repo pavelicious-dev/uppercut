@@ -23,7 +23,7 @@ object TargetAndShootAtPlayerSystem : ReactiveSystem, ExecuteSystem {
             with (entity.shooter) {
                 target = player.get()
                 if (canShoot)
-                    entity.add<Shot> {}
+                    entity.add<Shooting> {}
             }
         }
     }
