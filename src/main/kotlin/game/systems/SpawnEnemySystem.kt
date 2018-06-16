@@ -2,30 +2,29 @@ package game.systems
 
 import ecs.Pool
 import ecs.TimedSystem
-import game.components.*
 import game.util.Random
+import generated.*
 import javafx.geometry.Bounds
 
-class SpawnEnemySystem(val bounds: Bounds) : TimedSystem(2000L) {
+class SpawnEnemySystem(private val bounds: Bounds) : TimedSystem(2000L) {
     override fun tick() {
         Pool.entity {
-            add<Enemy> {}
-            add<Shooter> {}
-
-            add<Sprite> {fileName = "enemy-ship.png" }
-            add<Position> {
+            markAsEnemy()
+            addShooter {  }
+            addSprite {fileName = "enemy-ship.png" }
+            addPosition {
                 x = Random.range(bounds.minX, bounds.maxX)
                 y = Random.range(bounds.minY, bounds.maxY)
             }
-            add<Size> {
+            addSize {
                 width = 46.0
                 height = 42.0
             }
-            add<Velocity> {
+            addVelocity {
                 horizontal = Random.range(-50.0, 50.0)
                 vertical = Random.range(-50.0, 50.0)
             }
-            add<Rotation> { }
+            addRotation {  }
         }
     }
 }

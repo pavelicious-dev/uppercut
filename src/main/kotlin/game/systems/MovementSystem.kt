@@ -8,6 +8,7 @@ import game.components.OffScreen
 import game.components.Position
 import game.components.Size
 import game.components.Velocity
+import generated.markAsOffScreen
 import javafx.geometry.Bounds
 
 class MovementSystem(val bounds: Bounds) : ReactiveSystem, ExecuteSystem {
@@ -24,7 +25,7 @@ class MovementSystem(val bounds: Bounds) : ReactiveSystem, ExecuteSystem {
             position.y += velocity.vertical * deltaTime
 
             if (!bounds.intersects(position.x, position.y, size.width, size.height))
-                entity.add<OffScreen> {}
+                entity.markAsOffScreen()
         }
     }
 }

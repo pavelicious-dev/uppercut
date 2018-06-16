@@ -1,32 +1,26 @@
 package ecs
 
+import generated.*
 import java.util.*
 import kotlin.reflect.KClass
 
 object Mapper {
-    private val componentTypes: HashMap<KClass<out Component>, Int> = hashMapOf()
-    private var typeIndex: Int = 0
-
-    fun indexFor(componentClass: KClass<out Component>): Int {
-        return componentTypes.getOrPut(componentClass, { typeIndex++} )
-    }
-
-    fun indicesFor(vararg componentClasses: KClass<out Component>): List<Int> {
-        return componentClasses.map { indexFor(it) }
-    }
-
+    /**
+     * Returns a corresponding [BitSet] for the given component classes
+     */
     fun bitsFor(vararg componentClasses: KClass<out Component>) : BitSet {
-        val bits = BitSet(Entity.MAX_COMPONENTS)
-        val indices = indicesFor(*componentClasses)
-        for (index in indices.iterator())
-            bits[index] = true
+        val bits = BitSet(MAX_COMPONENTS)
+        componentClasses
+                .asSequence()
+                .map { it.index }
+                .forEach { bits[it] = true }
 
         return bits
     }
 
     /**
-     * Returns true when the [entity] has every component the [family] requires.
-     * If the [entity] has additional components it still belongs to the given [family].
+     * Returns true when the [entity] hasComponent every component the [family] requires.
+     * If the [entity] hasComponent additional components it still belongs to the given [family].
      */
     fun belongsToFamily(entity: Entity, family: BitSet): Boolean {
         val entityBits = entity.componentBits.clone() as BitSet

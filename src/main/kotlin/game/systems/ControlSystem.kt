@@ -6,6 +6,7 @@ import ecs.ofFamily
 import game.components.*
 import game.families.Renderable
 import game.util.Utils
+import generated.*
 import javafx.event.EventHandler
 import javafx.geometry.Bounds
 import javafx.scene.ImageCursor
@@ -13,16 +14,16 @@ import javafx.scene.image.Image
 import javafx.scene.input.KeyCode
 import javafx.scene.layout.Pane
 
-class ControlSystem(val pane: Pane, val bounds: Bounds) : ExecuteSystem {
+class ControlSystem(private val pane: Pane, private val bounds: Bounds) : ExecuteSystem {
 
-    val player = Pool.entity ofFamily Renderable
+    private val controllable = Pool.entity ofFamily Renderable
 
     // TODO refactor into component
-    val playerSpeed = 100.0
-    var horizontalVelocity = 0.0
-    var verticalVelocity = 0.0
+    private val playerSpeed = 100.0
+    private var horizontalVelocity = 0.0
+    private var verticalVelocity = 0.0
 
-    var mousePosition = Position()
+    private var mousePosition = Position()
 
     init {
         initializePlayer()
@@ -36,8 +37,8 @@ class ControlSystem(val pane: Pane, val bounds: Bounds) : ExecuteSystem {
             mousePosition.y = it.y
         }
         pane.onMouseClicked = EventHandler {
-            if (player.get<Shooter>().canShoot)
-                player.add<Shot> {}
+            if (controllable.shooter.canShoot)
+                controllable.markAsShot()
         }
         pane.onKeyPressed = EventHandler {
             when (it.code) {
@@ -58,35 +59,35 @@ class ControlSystem(val pane: Pane, val bounds: Bounds) : ExecuteSystem {
     }
 
     private fun initializePlayer() {
-        player.add<Player> {}
-        player.add<Velocity> {}
-        player.add<Shooter> { cooldown = 200L }
+        controllable.markAsPlayer()
+        controllable.addVelocity {  }
+        controllable.addShooter { cooldown = 200L }
 
-        with(player.get<Sprite>()) {
+        with(controllable.sprite) {
             fileName = "player-ship.png"
             layer = 2
         }
-        with(player.get<Size>()) {
+        with(controllable.size) {
             width = 56.0
             height = 38.0
         }
-        with(player.get<Position>()) {
-            val size = player.get<Size>()
+        with(controllable.position) {
+            val size = controllable.get<Size>()
             x = bounds.width / 2.0 - size.width / 2.0
             y = bounds.height / 2.0 - size.height / 2.0
         }
     }
 
     override fun execute(deltaTime: Double) {
-        with(player.get<Shooter>()) {
+        with(controllable.shooter) {
             target = mousePosition
         }
-        with(player.get<Velocity>()) {
+        with(controllable.velocity) {
             horizontal = horizontalVelocity
             vertical = verticalVelocity
         }
-        with(player.get<Rotation>()) {
-            val position = player.get<Position>()
+        with(controllable.rotation) {
+            val position = controllable.position
             degrees = Utils.angleBetween(position, mousePosition)
         }
     }

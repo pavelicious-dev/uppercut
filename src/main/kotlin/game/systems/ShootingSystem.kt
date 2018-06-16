@@ -35,7 +35,7 @@ object ShootingSystem : ReactiveSystem, ExecuteSystem {
 
         Pool.entity {
             add<Sprite> {
-                fileName = if (entity.has<Player>()) "laser-blue.png" else "laser-red.png"
+                fileName = if (entity.hasComponent<Player>()) "laser-blue.png" else "laser-red.png"
             }
             add<Size> {
                 width = 4.5

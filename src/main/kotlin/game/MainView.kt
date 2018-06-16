@@ -1,6 +1,5 @@
 package game
 
-import ecs.Entity
 import ecs.Systems
 import game.systems.*
 import game.util.Settings
@@ -39,8 +38,6 @@ class MainView : View("Project Uppercut v$APP_VERSION") {
     }
 
     init {
-        Entity.MAX_COMPONENTS = 16
-
         initializeSytems()
 
         val renderer = RenderSystem(screen, bounds)

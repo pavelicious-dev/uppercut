@@ -65,6 +65,8 @@ object Pool {
             is ComponentRemoved, AllComponentsRemoved -> families.asSequence()
                     .filter { !Mapper.belongsToFamily(entity, it.key) }
                     .forEach { (_, family) -> safeRemove(family, entity) }
+
+            else -> return
         }
     }
 
