@@ -10,11 +10,11 @@ import generated.position
 import generated.rotation
 import generated.shooter
 
-object TargetAndShootAtPlayerSystem : ReactiveSystem, ExecuteSystem {
+object TargetAndShootAtPlayer : ReactiveSystem, ExecuteSystem {
     override val entities: List<Entity>
         get() = Pool.family(Enemy::class, Shooter::class, Position::class, Rotation::class)
 
-    private val player = Pool.family(Player::class).single()
+    private val player by lazy { Pool.family(Player::class).single() }
 
     override fun execute(deltaTime: Double) {
         for (entity in entities) {

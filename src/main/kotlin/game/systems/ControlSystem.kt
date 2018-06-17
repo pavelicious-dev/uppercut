@@ -30,6 +30,10 @@ class ControlSystem(private val bounds: Bounds) : ExecuteSystem {
         with(controllable) {
             name = "PLAYER"
             isPlayer = true
+
+            health = Health(20)
+            isDamagable = true
+
             addVelocity {  }
             addShooter { cooldown = 100L }
 

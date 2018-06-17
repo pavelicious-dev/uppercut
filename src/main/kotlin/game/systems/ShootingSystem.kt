@@ -32,38 +32,26 @@ object ShootingSystem : ReactiveSystem, ExecuteSystem {
     }
 
     private fun spawnProjectile(entity: Entity) {
-        val position = entity.get<Position>()
-        val rotation = entity.get<Rotation>()
-        val shooter = entity.get<Shooter>()
-
         Pool.entity {
-            addSprite {
-                fileName = if (entity.isPlayer) "laser-blue.png" else "laser-red.png"
-            }
-            addSize{
-                width = 4.5
-                height = 18.5
-            }
+            val image = if (entity.isPlayer) "laser-blue.png" else "laser-red.png"
+            sprite = Sprite(image)
+            size = Size(4.5, 18.5)
+
             isProjectile = true
             isPlayer = entity.isPlayer
+            isEnemy = entity.isEnemy
+
+            position = entity.position.copy()
+            rotation = entity.rotation.copy()
 
             addCollider {  }
-
-            addPosition {
-                x = position.x
-                y = position.y
-            }
-            addRotation {
-                degrees = rotation.degrees
-            }
+            damage = Damage(value = if (entity.isPlayer) 3 else 1)
 
             // TODO refactor into Speed component or something
             val speed = if (entity.isPlayer) 200.0 else 100.0
-            val direction = Utils.normalizedDirection(position, shooter.target)
-            addVelocity {
-                horizontal = direction.x * speed
-                vertical = direction.y * speed
-            }
+
+            val direction = Utils.normalizedDirection(position, entity.shooter.target)
+            velocity = Velocity(direction.x * speed, direction.y * speed)
         }
     }
 }

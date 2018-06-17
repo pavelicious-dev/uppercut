@@ -2,16 +2,20 @@ package game.systems
 
 import ecs.Pool
 import ecs.TimedSystem
+import game.components.Health
 import game.util.Random
 import generated.*
 import javafx.geometry.BoundingBox
 import javafx.geometry.Bounds
 
-class SpawnEnemySystem(private val bounds: Bounds) : TimedSystem(1000L) {
+class SpawnEnemies(private val bounds: Bounds) : TimedSystem(1000L) {
     override fun tick() {
         Pool.entity {
             isEnemy = true
+
+            health = Health(10)
             isDamagable = true
+
             addShooter {  }
             addSprite {fileName = "enemy-ship.png" }
             addPosition {

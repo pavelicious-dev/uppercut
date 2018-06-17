@@ -57,11 +57,17 @@ class MainView : View("Project Uppercut v$APP_VERSION") {
         Systems += MovementSystem(bounds)
         Systems += ControlSystem(bounds)
         Systems += DestroyOffScreenEntities
-        Systems += DestroyEnemiesHit
-        Systems += SpawnEnemySystem(bounds)
-        Systems += TargetAndShootAtPlayerSystem
+        Systems += DestroyCollidingProjectiles
+        Systems += DestroyDeadEnemies
+        Systems += ApplyDamageWhenHit
+        Systems += SubtractHealthWhenReceivedDamage
+        Systems += SpawnEnemies(bounds)
+        Systems += TargetAndShootAtPlayer
         Systems += ShootingSystem
         Systems += CollisionDetection
+        Systems += DisplayPlayerHealth
+
+        Systems.initialize()
     }
 
     private fun runGameLoop(renderer: RenderSystem) {

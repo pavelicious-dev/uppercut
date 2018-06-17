@@ -18,6 +18,7 @@ class Entity internal constructor(private val index: Int) {
     val onComponentAdded: Event<ComponentAdded> = Event()
     val onComponentRemoved: Event<ComponentRemoved> = Event()
 
+    val families: MutableSet<BitSet> = mutableSetOf()
 
     fun add(component: Component) {
         val index = component::class.index
@@ -51,14 +52,6 @@ class Entity internal constructor(private val index: Int) {
             componentBits[index] = false
             onComponentRemoved.dispatch(this, ComponentRemoved(it))
         }
-    }
-
-    fun removeAllComponents() {
-        for (index in 0..MAX_COMPONENTS) {
-            components[index] = null
-            componentBits[index] = false
-        }
-        Pool.updateFamilyMempership(this, AllComponentsRemoved)
     }
 
     operator fun plusAssign(component: Component) = add(component)

@@ -7,7 +7,6 @@ import javafx.geometry.BoundingBox
 import javafx.geometry.Bounds
 
 sealed class CollisionArguments : Event.Arguments
-
 data class CollisionEnter(val source: Entity) : CollisionArguments()
 data class CollisionExit(val source: Entity) : CollisionArguments()
 

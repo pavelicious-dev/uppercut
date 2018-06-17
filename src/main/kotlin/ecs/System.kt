@@ -46,18 +46,24 @@ abstract class TimedSystem(val period: Long, val delay: Long = 0L) : InitializeS
 
 
 object Systems {
+    private val initializeSystems: MutableSet<InitializeSystem> = mutableSetOf()
     private val executeSystems: MutableSet<ExecuteSystem> = mutableSetOf()
     private val cleanupSystems: MutableSet<CleanupSystem> = mutableSetOf()
 
     operator fun plusAssign(system: System) {
         if (system is InitializeSystem)
-            system.initialize()
+            initializeSystems.add(system)
 
         if (system is ExecuteSystem)
             executeSystems.add(system)
 
         if (system is CleanupSystem)
             cleanupSystems.add(system)
+    }
+
+    fun initialize() {
+        for (system in initializeSystems)
+            launch { system.initialize() }
     }
 
     operator fun minusAssign(system: System) {

@@ -12,20 +12,22 @@ import kotlin.reflect.KClass
 
 
 /* Exact Component Number and indexed Types */
-const val MAX_COMPONENTS = 12
+const val MAX_COMPONENTS = 14
 val COMPONENT_TYPES: HashMap<KClass<out Component>, Int> = hashMapOf(
 	Collider::class to 0,
 	Damagable::class to 1,
-	Enemy::class to 2,
-	OffScreen::class to 3,
-	Player::class to 4,
-	Position::class to 5,
-	Projectile::class to 6,
-	Rotation::class to 7,
-	Shooter::class to 8,
-	Size::class to 9,
-	Sprite::class to 10,
-	Velocity::class to 11
+	Damage::class to 2,
+	Enemy::class to 3,
+	Health::class to 4,
+	OffScreen::class to 5,
+	Player::class to 6,
+	Position::class to 7,
+	Projectile::class to 8,
+	Rotation::class to 9,
+	Shooter::class to 10,
+	Size::class to 11,
+	Sprite::class to 12,
+	Velocity::class to 13
 )
 
 val KClass<out Component>.index
@@ -45,9 +47,23 @@ var Entity.isDamagable: Boolean
     get() = hasComponent<Damagable>()
     set(value) = if (value) add<Damagable> { } else remove<Damagable>()
 
+fun Entity.addDamage(init: Damage.() -> Unit) = add<Damage>(init)
+val Entity.hasDamage: Boolean
+    get() = hasComponent<Damage>()
+var Entity.damage: Damage
+    get() = get<Damage>()
+    set(value) = add(value)
+
 var Entity.isEnemy: Boolean
     get() = hasComponent<Enemy>()
     set(value) = if (value) add<Enemy> { } else remove<Enemy>()
+
+fun Entity.addHealth(init: Health.() -> Unit) = add<Health>(init)
+val Entity.hasHealth: Boolean
+    get() = hasComponent<Health>()
+var Entity.health: Health
+    get() = get<Health>()
+    set(value) = add(value)
 
 var Entity.isOffScreen: Boolean
     get() = hasComponent<OffScreen>()
