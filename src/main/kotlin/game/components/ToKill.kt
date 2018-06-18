@@ -2,4 +2,4 @@ package game.components
 
 import ecs.Component
 
-class OffScreen : Component
+class ToKill : Component

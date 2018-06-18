@@ -19,7 +19,7 @@ val COMPONENT_TYPES: HashMap<KClass<out Component>, Int> = hashMapOf(
 	Damage::class to 2,
 	Enemy::class to 3,
 	Health::class to 4,
-	OffScreen::class to 5,
+	ToKill::class to 5,
 	Player::class to 6,
 	Position::class to 7,
 	Projectile::class to 8,
@@ -66,8 +66,8 @@ var Entity.health: Health
     set(value) = add(value)
 
 var Entity.isOffScreen: Boolean
-    get() = hasComponent<OffScreen>()
-    set(value) = if (value) add<OffScreen> { } else remove<OffScreen>()
+    get() = hasComponent<ToKill>()
+    set(value) = if (value) add<ToKill> { } else remove<ToKill>()
 
 var Entity.isPlayer: Boolean
     get() = hasComponent<Player>()
