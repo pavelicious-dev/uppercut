@@ -5,18 +5,13 @@ import java.util.*
 import kotlin.reflect.KClass
 import kotlin.reflect.full.createInstance
 
-sealed class EntityArguments : Event.Arguments
-
-data class EntityAdded(val entity: Entity) : EntityArguments()
-data class EntityRemoved(val entity: Entity) : EntityArguments()
-
 class Entity internal constructor(private val index: Int) {
     var name: String = ""
     val components: Array<Component?> = arrayOfNulls(MAX_COMPONENTS)
     val componentBits: BitSet = BitSet(MAX_COMPONENTS)
 
-    val onComponentAdded: Event<ComponentAdded> = Event()
-    val onComponentRemoved: Event<ComponentRemoved> = Event()
+//    val onComponentAdded: Event<ComponentAdded> = Event()
+//    val onComponentRemoved: Event<ComponentRemoved> = Event()
 
     val families: MutableSet<BitSet> = mutableSetOf()
 
@@ -24,7 +19,9 @@ class Entity internal constructor(private val index: Int) {
         val index = component::class.index
         components[index] = component
         componentBits[index] = true
-        onComponentAdded.dispatch(this, ComponentAdded(component))
+//        onComponentAdded.dispatch(this, ComponentAdded(component))
+
+        ComponentEvents.onComponentAdded.dispatch(ComponentArguments(this, component))
     }
 
     inline fun <reified T : Component> add(init: T.() -> Unit) {
@@ -50,7 +47,8 @@ class Entity internal constructor(private val index: Int) {
         component?.let {
             components[index] = null
             componentBits[index] = false
-            onComponentRemoved.dispatch(this, ComponentRemoved(it))
+
+            ComponentEvents.onComponentRemoved.dispatch(ComponentArguments(this, it))
         }
     }
 
@@ -71,4 +69,15 @@ class Entity internal constructor(private val index: Int) {
                 .map { it::class.simpleName }
                 .toList().toString()
     }
+}
+
+
+data class EntityAdded(val entity: Entity) : Event.Arguments
+
+data class EntityRemoved(val entity: Entity) : Event.Arguments
+
+
+object EntityEvents {
+    val onEntityAdded: Event<EntityAdded> = Event()
+    val onEntityRemoved: Event<EntityRemoved> = Event()
 }

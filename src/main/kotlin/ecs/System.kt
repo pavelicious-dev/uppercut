@@ -23,6 +23,16 @@ interface ReactiveSystem {
     val entities: List<Entity>
 }
 
+interface EventSystem<A : Event.Arguments> : InitializeSystem {
+    val event: Event<A>
+
+    override fun initialize() {
+        event +=  { arguments ->  handle(arguments) }
+    }
+    
+    fun handle(arguments: A)
+}
+
 interface IterateSystem : ReactiveSystem, ExecuteSystem {
     override fun execute(deltaTime: Double) {
         for (entity in entities)

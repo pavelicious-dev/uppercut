@@ -41,7 +41,7 @@ object Input : InitializeSystem {
     override fun initialize() {
         pane.cursor = ImageCursor(Image("crosshair.png"), 24.0, 23.0)
         pane.onMouseMoved = EventHandler { mousePos = Position(it.x, it.y) }
-        pane.onMouseClicked = EventHandler { onMouseClicked.dispatch(this, MouseClicked) }
+        pane.onMouseClicked = EventHandler { onMouseClicked.dispatch(MouseClicked) }
         pane.onKeyPressed = EventHandler { keysPressed[it.code.ordinal] = true }
         pane.onKeyReleased = EventHandler { keysPressed[it.code.ordinal] = false }
     }

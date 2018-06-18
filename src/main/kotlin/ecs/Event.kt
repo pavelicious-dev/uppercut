@@ -3,23 +3,20 @@ package ecs
 import kotlinx.coroutines.experimental.launch
 
 class Event<A : Event.Arguments> {
-    private val listeners: MutableSet<EventListener<A>> = mutableSetOf()
+    private val listeners: MutableSet<EventListener<in A>> = mutableSetOf()
 
     @Synchronized
-    operator fun plusAssign(listener: EventListener<A>) {
+    operator fun plusAssign(listener: EventListener<in A>) {
         listeners.add(listener)
     }
 
     @Synchronized
-    fun hasListener(listener: EventListener<A>) = listeners.contains(listener)
-
-    @Synchronized
-    fun dispatch(source: Any, arguments: A) {
+    fun dispatch(arguments: A) {
         for (listener in listeners)
-            launch { listener.invoke(source, arguments) }
+            launch { listener.invoke(arguments) }
     }
 
     interface Arguments
 }
 
-typealias EventListener<A> = (Any, A) -> Unit
+typealias EventListener<A> = (A) -> Unit

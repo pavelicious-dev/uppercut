@@ -8,26 +8,18 @@ import generated.*
 import java.util.*
 import kotlin.concurrent.schedule
 
-object ShootingSystem : ReactiveSystem, ExecuteSystem {
-    override val entities: List<Entity>
-        get() = Pool.family(Shooter::class)
+object ShootingSystem : EventSystem<ShotFired> {
+    override val event: Event<ShotFired>
+        get() = ShootEvents.onShotFired
 
-    override fun execute(deltaTime: Double) {
-        for (entity in entities) {
-            val shooter = entity.shooter
-            shooter.onShotFired += shotEventHandler
-        }
-    }
+    override fun handle(arguments: ShotFired) {
+        spawnProjectile(arguments.entity)
 
-    private val shotEventHandler: EventListener<ShotFired> = { source, _ ->
-        val entity = source as Entity
-        val shooter = entity.shooter
-
-        spawnProjectile(entity)
-
+        val shooter = arguments.entity.shooter
         shooter.canShoot = false
         Timer().schedule(shooter.cooldown, {
             shooter.canShoot = true
+            ShootEvents.onCooldownFinished.dispatch(CooldownFinished(arguments.entity))
         })
     }
 

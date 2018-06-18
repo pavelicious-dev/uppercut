@@ -1,9 +1,6 @@
 package game.systems
 
-import ecs.Entity
-import ecs.ExecuteSystem
-import ecs.Pool
-import ecs.ReactiveSystem
+import ecs.*
 import game.components.*
 import game.util.Utils
 import generated.position
@@ -22,7 +19,7 @@ object TargetAndShootAtPlayer : ReactiveSystem, ExecuteSystem {
                 rotation.degrees = Utils.angleBetween(position, player.position)
                 shooter.target = player.position
                 if (shooter.canShoot)
-                    shooter.onShotFired.dispatch(this, ShotFired)
+                    ShootEvents.onShotFired.dispatch(ShotFired(this))
             }
         }
     }

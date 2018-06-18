@@ -1,12 +1,7 @@
 package game.systems
 
-import ecs.Entity
-import ecs.ExecuteSystem
-import ecs.Pool
-import ecs.ReactiveSystem
-import game.components.Collider
-import game.components.CollisionEnter
-import game.components.CollisionExit
+import ecs.*
+import game.components.*
 import generated.collider
 
 object CollisionDetection : ReactiveSystem, ExecuteSystem {
@@ -23,11 +18,11 @@ object CollisionDetection : ReactiveSystem, ExecuteSystem {
                 val collider2 = entity2.collider
 
                 if (collider1.bounds.intersects(collider2.bounds)) {
-                    collider1.onCollisionEnter.dispatch(entity1, CollisionEnter(entity2))
-                    collider2.onCollisionEnter.dispatch(entity2, CollisionEnter(entity1))
+                    CollisionEvents.onCollisionEnter.dispatch(Collision(entity1, entity2))
+                    CollisionEvents.onCollisionEnter.dispatch(Collision(entity2, entity1))
                 } else {
-                    collider1.onCollisionExit.dispatch(entity1, CollisionExit(entity2))
-                    collider2.onCollisionExit.dispatch(entity2, CollisionExit(entity1))
+                    CollisionEvents.onCollisionExit.dispatch(Collision(entity1, entity2))
+                    CollisionEvents.onCollisionExit.dispatch(Collision(entity2, entity1))
                 }
             }
         }

@@ -1,8 +1,6 @@
 package game.systems
 
-import ecs.ExecuteSystem
-import ecs.Pool
-import ecs.ofFamily
+import ecs.*
 import game.components.*
 import game.families.Renderable
 import game.util.Utils
@@ -19,10 +17,10 @@ class ControlSystem(private val bounds: Bounds) : ExecuteSystem {
     init {
         initializePlayer()
 
-        Input.onMouseClicked += { _, _ ->
+        Input.onMouseClicked += {
             val shooter = controllable.shooter
             if (shooter.canShoot)
-                shooter.onShotFired.dispatch(controllable, ShotFired)
+                ShootEvents.onShotFired.dispatch(ShotFired(controllable))
         }
     }
 

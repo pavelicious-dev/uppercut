@@ -11,8 +11,13 @@ object Pool {
     private var entityIndex = 0
     private val entitiesToDestroy: MutableSet<Entity> = mutableSetOf()
 
-    val onEntityAdded: Event<EntityAdded> = Event()
-    val onEntityRemoved: Event<EntityRemoved> = Event()
+//    val onEntityAdded: Event<EntityAdded> = Event()
+//    val onEntityRemoved: Event<EntityRemoved> = Event()
+
+    init {
+        ComponentEvents.onComponentAdded += { args -> updateFamilies(args.entity) }
+        ComponentEvents.onComponentRemoved += { args -> updateFamilies(args.entity) }
+    }
 
 
     // TODO reuse entities (of the same family?)
@@ -20,14 +25,8 @@ object Pool {
         @Synchronized
         get() {
             val entity = Entity(entityIndex++)
-
-            entity.onComponentAdded += { source, _ ->
-                updateFamilies(source as Entity) }
-            entity.onComponentRemoved += { source, _ ->
-                updateFamilies(source as Entity) }
-//
             safeAdd(entities, entity)
-            onEntityAdded.dispatch(this, EntityAdded(entity))
+//            onEntityAdded.dispatch(this, EntityAdded(entity))
 
             return entity
         }
@@ -80,7 +79,7 @@ object Pool {
     @Synchronized
     fun cleanup() {
         for (entity in entitiesToDestroy) {
-            onEntityRemoved.dispatch(this, EntityRemoved(entity))
+//            onEntityRemoved.dispatch(this, EntityRemoved(entity))
 
             for (family in entity.families)
                 safeRemove(families.getValue(family), entity)

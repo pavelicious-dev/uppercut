@@ -57,7 +57,6 @@ class MainView : View("Project Uppercut v$APP_VERSION") {
         Systems += MovementSystem(bounds)
         Systems += ControlSystem(bounds)
         Systems += DestroyOffScreenEntities
-        Systems += DestroyCollidingProjectiles
         Systems += DestroyDeadEnemies
         Systems += ApplyDamageWhenHit
         Systems += SubtractHealthWhenReceivedDamage

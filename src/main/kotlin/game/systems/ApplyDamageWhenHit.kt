@@ -4,26 +4,18 @@ import ecs.*
 import game.components.*
 import generated.*
 
-object ApplyDamageWhenHit : ReactiveSystem, ExecuteSystem {
-    override val entities: List<Entity>
-        get() = Pool.family(Collider::class, Damagable::class)
+object ApplyDamageWhenHit : EventSystem<Collision> {
+    override val event: Event<Collision>
+        get() = CollisionEvents.onCollisionEnter
 
-    override fun execute(deltaTime: Double) {
-        for (entity in entities) {
-            val collider = entity.collider
-            collider.onCollisionEnter += collisionEventHandler
-        }
-    }
+    override fun handle(arguments: Collision) {
+        val damagable = arguments.source.isDamagable && arguments.other.isProjectile
+        val enemies = arguments.source.isEnemy && arguments.other.isEnemy
+        val friends = arguments.source.isPlayer && arguments.other.isPlayer
 
-    private val collisionEventHandler: EventListener<CollisionEnter> = { source, args ->
-        val entity = source as Entity
-        val other = args.source
-
-        when {
-            other.isProjectile -> {
-                if ((entity.isEnemy && !other.isEnemy) || (entity.isPlayer && !other.isPlayer))
-                    entity.damage = other.damage.copy()
-            }
+        if (damagable && !enemies && !friends) {
+            HealthEvents.onDamageReceived.dispatch(DamageReceived(arguments.source, arguments.other.damage.value))
+            arguments.other.destroy()
         }
     }
 }

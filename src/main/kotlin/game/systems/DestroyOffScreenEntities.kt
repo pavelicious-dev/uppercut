@@ -3,12 +3,12 @@ package game.systems
 import ecs.*
 import game.components.OffScreen
 
-object DestroyOffScreenEntities : ReactiveSystem, CleanupSystem {
-    override val entities: List<Entity>
-        get() = Pool.family(OffScreen::class)
+object DestroyOffScreenEntities : EventSystem<ComponentArguments> {
+    override val event: Event<ComponentArguments>
+        get() = ComponentEvents.onComponentAdded
 
-    override fun cleanup() {
-        for (entity in entities)
-            entity.destroy()
+    override fun handle(arguments: ComponentArguments) {
+        if (arguments.component is OffScreen)
+            arguments.entity.destroy()
     }
 }
