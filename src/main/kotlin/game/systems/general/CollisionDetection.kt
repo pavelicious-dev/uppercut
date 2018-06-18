@@ -1,4 +1,4 @@
-package game.systems
+package game.systems.general
 
 import ecs.*
 import game.components.*

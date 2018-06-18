@@ -1,4 +1,4 @@
-package game.systems
+package game.systems.destruction
 
 import ecs.Event
 import ecs.EventSystem

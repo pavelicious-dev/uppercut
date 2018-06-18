@@ -1,7 +1,6 @@
-package game.systems
+package game.systems.shooting
 
 import ecs.*
-import ecs.EventListener
 import game.components.*
 import game.util.Utils
 import generated.*

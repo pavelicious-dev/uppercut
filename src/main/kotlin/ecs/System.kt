@@ -60,6 +60,8 @@ object Systems {
     private val executeSystems: MutableSet<ExecuteSystem> = mutableSetOf()
     private val cleanupSystems: MutableSet<CleanupSystem> = mutableSetOf()
 
+    var stop: Boolean = false
+
     operator fun plusAssign(system: System) {
         if (system is InitializeSystem)
             initializeSystems.add(system)
@@ -85,6 +87,9 @@ object Systems {
     }
 
     fun update(deltaTime: Double) {
+        if (stop)
+            return
+
         for (system in executeSystems)
             launch { system.execute(deltaTime) }
 

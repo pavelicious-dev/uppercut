@@ -1,4 +1,4 @@
-package game.systems
+package game.systems.shooting
 
 import ecs.*
 import game.components.*

@@ -1,4 +1,4 @@
-package game.systems
+package game.systems.creation
 
 import ecs.Pool
 import ecs.TimedSystem

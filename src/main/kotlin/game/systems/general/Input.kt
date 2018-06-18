@@ -1,4 +1,4 @@
-package game.systems
+package game.systems.general
 
 import ecs.Event
 import ecs.InitializeSystem
@@ -9,8 +9,9 @@ import javafx.scene.image.Image
 import javafx.scene.input.KeyCode
 import javafx.scene.layout.Pane
 
-sealed class MouseArguments : Event.Arguments
-object MouseClicked : MouseArguments()
+object MouseClicked : Event.Arguments
+
+data class KeyArguments(val key: KeyCode) : Event.Arguments
 
 object Input : InitializeSystem {
     lateinit var pane: Pane
@@ -23,6 +24,9 @@ object Input : InitializeSystem {
         get() = mousePos
 
     fun isKeyDown(keyCode: KeyCode) = keysPressed[keyCode.ordinal]
+
+    val onKeyPressed: Event<KeyArguments> = Event()
+    val onKeyReleased: Event<KeyArguments> = Event()
 
     val horizontal: Int
         get() {
@@ -42,7 +46,13 @@ object Input : InitializeSystem {
         pane.cursor = ImageCursor(Image("crosshair.png"), 24.0, 23.0)
         pane.onMouseMoved = EventHandler { mousePos = Position(it.x, it.y) }
         pane.onMouseClicked = EventHandler { onMouseClicked.dispatch(MouseClicked) }
-        pane.onKeyPressed = EventHandler { keysPressed[it.code.ordinal] = true }
-        pane.onKeyReleased = EventHandler { keysPressed[it.code.ordinal] = false }
+        pane.onKeyPressed = EventHandler {
+            keysPressed[it.code.ordinal] = true
+            onKeyPressed.dispatch(KeyArguments(it.code))
+        }
+        pane.onKeyReleased = EventHandler {
+            keysPressed[it.code.ordinal] = false
+            onKeyReleased.dispatch(KeyArguments(it.code))
+        }
     }
 }

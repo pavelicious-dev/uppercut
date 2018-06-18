@@ -7,12 +7,8 @@ import kotlin.reflect.full.createInstance
 object Pool {
     val entities: MutableList<Entity> = mutableListOf()
     val families: HashMap<BitSet, MutableList<Entity>> = hashMapOf()
-
     private var entityIndex = 0
     private val entitiesToDestroy: MutableSet<Entity> = mutableSetOf()
-
-//    val onEntityAdded: Event<EntityAdded> = Event()
-//    val onEntityRemoved: Event<EntityRemoved> = Event()
 
     init {
         ComponentEvents.onComponentAdded += { args -> updateFamilies(args.entity) }
@@ -26,8 +22,6 @@ object Pool {
         get() {
             val entity = Entity(entityIndex++)
             safeAdd(entities, entity)
-//            onEntityAdded.dispatch(this, EntityAdded(entity))
-
             return entity
         }
 
@@ -95,10 +89,12 @@ object Pool {
                     first.forEach {
                         entity.families.add(it.key)
                         safeAdd(it.value, entity)
+                        FamilyEvents.onFamilyChanged.dispatch(FamilyArguments(it.key))
                     }
                     second.forEach {
                         entity.families.remove(it.key)
                         safeRemove(it.value, entity)
+                        FamilyEvents.onFamilyChanged.dispatch(FamilyArguments(it.key))
                     }
                 }
     }

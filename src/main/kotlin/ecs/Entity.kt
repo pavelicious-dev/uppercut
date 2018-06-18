@@ -9,10 +9,6 @@ class Entity internal constructor(private val index: Int) {
     var name: String = ""
     val components: Array<Component?> = arrayOfNulls(MAX_COMPONENTS)
     val componentBits: BitSet = BitSet(MAX_COMPONENTS)
-
-//    val onComponentAdded: Event<ComponentAdded> = Event()
-//    val onComponentRemoved: Event<ComponentRemoved> = Event()
-
     val families: MutableSet<BitSet> = mutableSetOf()
 
     fun add(component: Component) {

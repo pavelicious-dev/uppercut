@@ -1,11 +1,13 @@
-package game.systems
+package game.systems.player
 
 import ecs.*
 import game.components.*
 import game.families.Renderable
+import game.systems.general.Input
 import game.util.Utils
 import generated.*
 import javafx.geometry.Bounds
+import javafx.scene.input.KeyCode
 
 class ControlSystem(private val bounds: Bounds) : ExecuteSystem {
 
@@ -21,6 +23,11 @@ class ControlSystem(private val bounds: Bounds) : ExecuteSystem {
             val shooter = controllable.shooter
             if (shooter.canShoot)
                 ShootEvents.onShotFired.dispatch(ShotFired(controllable))
+        }
+
+        Input.onKeyPressed += {
+            if (it.key == KeyCode.SPACE)
+                Systems.stop = !Systems.stop
         }
     }
 

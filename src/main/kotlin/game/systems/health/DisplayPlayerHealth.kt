@@ -1,4 +1,4 @@
-package game.systems
+package game.systems.health
 
 import ecs.Entity
 import ecs.ExecuteSystem
