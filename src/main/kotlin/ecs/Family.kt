@@ -9,16 +9,21 @@ open class Family(base: Family? = null, vararg components: KClass<out Component>
     val componentSet: MutableSet<KClass<out Component>> = components.toMutableSet()
 
     init {
-        base?.let { and(base) }
+        base?.let {
+            componentBits.or(it.componentBits)
+            componentSet.addAll(it.componentSet)
+        }
     }
 
     /**
      * Combines this [Family] with the given other [family]
      */
     infix fun and(family: Family): Family {
-        componentBits.or(family.componentBits)
-        componentSet.addAll(family.componentSet)
-        return this
+        val newFamily = Family(this)
+        newFamily.componentBits.or(family.componentBits)
+        newFamily.componentSet.addAll(family.componentSet)
+
+        return newFamily
     }
 
     companion object {

@@ -2,10 +2,9 @@ package game.systems.shooting
 
 import ecs.*
 import game.components.*
-import game.util.Utils
+import game.prefabs.Bullet
+import game.util.normalizedDirection
 import generated.*
-import java.util.*
-import kotlin.concurrent.schedule
 
 object ShootingSystem : EventSystem<ShotFired> {
     override val event: Event<ShotFired>
@@ -18,34 +17,23 @@ object ShootingSystem : EventSystem<ShotFired> {
         spawnProjectile(args.entity)
 
         val shooter = args.entity.shooter
-        shooter.canShoot = false
-        Timer().schedule(shooter.cooldown, {
-            shooter.canShoot = true
-            Shooter.onCooldownFinished.dispatch(CooldownFinished(args.entity))
-        })
+        args.entity.cooldown = Cooldown(shooter.cooldown)
     }
 
     private fun spawnProjectile(entity: Entity) {
-        Pool.entity {
-            val image = if (entity.isPlayer) "laser-blue.png" else "laser-red.png"
-            sprite = Sprite(image)
-            size = Size(4.5, 18.5)
-
-            isProjectile = true
+        val bullet = Pool.entity fromPrefab Bullet
+        with(bullet) {
+            sprite = Sprite(fileName = if (entity.isPlayer) "laser-blue.png" else "laser-red.png")
+            position = entity.position.copy()
+            rotation = entity.rotation.copy()
+            damage = entity.damage.copy()
             isPlayer = entity.isPlayer
             isEnemy = entity.isEnemy
 
-            position = entity.position.copy()
-            rotation = entity.rotation.copy()
-
-            addCollider {  }
-            damage = Damage(value = if (entity.isPlayer) 3 else 1)
-
-            // TODO refactor into Speed component or something
-            val speed = if (entity.isPlayer) 200.0 else 100.0
-
-            val direction = Utils.normalizedDirection(position, entity.shooter.target)
-            velocity = Velocity(direction.x * speed, direction.y * speed)
+            val direction = normalizedDirection(position, entity.target.position)
+            velocity = Velocity(
+                    horizontal = direction.x * speed.unitsPerSecond,
+                    vertical = direction.y * speed.unitsPerSecond)
         }
     }
 }

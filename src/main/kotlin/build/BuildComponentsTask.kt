@@ -13,6 +13,10 @@ private val components: List<KClass<out Any>> by lazy {
             .toList()
 }
 
+private val imports: String by lazy {
+    components.joinToString(separator = "\n") { "import game.components.${it.simpleName}" }
+}
+
 private val types: String by lazy {
     components.mapIndexed { i, c -> "\t${c.simpleName}::class to $i" }
             .joinToString(separator = ",\n")
@@ -24,13 +28,13 @@ private val extensions: String by lazy {
         if (it.isData) """
             |fun Entity.add$name(init: $name.() -> Unit) = add<$name>(init)
             |val Entity.has$name: Boolean
-            |    get() = hasComponent<$name>()
+            |    get() = has<$name>()
             |var Entity.${name.toLowerCase()}: $name
             |    get() = get<$name>()
             |    set(value) = add(value)
             """.trimMargin() else """
             |var Entity.is$name: Boolean
-            |    get() = hasComponent<$name>()
+            |    get() = has<$name>()
             |    set(value) = if (value) add<$name> { } else remove<$name>()
             """.trimMargin()
 }}
@@ -44,7 +48,7 @@ private val content: String by lazy { """
         |
         |import ecs.Component
         |import ecs.Entity
-        |import game.components.*
+        |$imports
         |import kotlin.reflect.KClass
         |
         |

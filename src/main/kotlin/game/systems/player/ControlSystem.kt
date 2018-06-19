@@ -1,72 +1,55 @@
 package game.systems.player
 
 import ecs.*
+import game.PLAYER_ENTITY
 import game.components.*
-import game.families.Renderable
+import game.components.Target
+import game.prefabs.PlayerShip
 import game.systems.general.Input
-import game.util.Utils
+import game.util.angleBetween
 import generated.*
 import javafx.geometry.Bounds
 import javafx.scene.input.KeyCode
 
-class ControlSystem(private val bounds: Bounds) : ExecuteSystem {
+class ControlSystem(private val bounds: Bounds) : InitializeSystem, ExecuteSystem {
 
-    private val controllable = Pool.entity ofFamily Renderable
+    private val player = PLAYER_ENTITY
 
-    // TODO refactor into component
-    private val playerSpeed = 100.0
-
-    init {
+    override fun initialize() {
         initializePlayer()
+        initializeEvents()
+    }
 
+    private fun initializePlayer() {
+        with(player) {
+            position = Position(
+                    x = bounds.width / 2.0 - size.width / 2.0,
+                    y = bounds.height / 2.0 - size.height / 2.0
+            )
+        }
+    }
+
+    private fun initializeEvents() {
         Input.onMouseClicked += EventListener {
-            val shooter = controllable.shooter
-            if (shooter.canShoot)
-                Shooter.onShotFired.dispatch(ShotFired(controllable))
+            if (!player.hasCooldown)
+                Shooter.onShotFired.dispatch(ShotFired(player))
         }
 
-        Input.onKeyPressed += EventListener(filter = {args -> args.key == KeyCode.SPACE}) {
+        Input.onKeyPressed += EventListener(
+                filter = {args -> args.key == KeyCode.SPACE}) {
             Systems.stop = !Systems.stop
         }
     }
 
-    private fun initializePlayer() {
-        with(controllable) {
-            name = "PLAYER"
-            isPlayer = true
-
-            health = Health(20)
-            isDamagable = true
-
-            addVelocity {  }
-            addShooter { cooldown = 100L }
-
-            with(sprite) {
-                fileName = "player-ship.png"
-                layer = 2
-            }
-            with(size) {
-                width = 56.0
-                height = 38.0
-            }
-            addCollider {  }
-
-            with(position) {
-                val size = controllable.get<Size>()
-                x = bounds.width / 2.0 - size.width / 2.0
-                y = bounds.height / 2.0 - size.height / 2.0
-            }
-        }
-    }
-
     override fun execute(deltaTime: Double) {
-        val horizontal = Input.horizontal * playerSpeed
-        val vertical = Input.vertical * playerSpeed
+        val speed = player.speed.unitsPerSecond
+        val horizontal = Input.horizontal * speed
+        val vertical = Input.vertical * speed
 
-        with(controllable) {
-            shooter.target = Input.mousePosition
+        with(player) {
+            target = Target(Input.mousePosition)
             velocity = Velocity(horizontal, vertical)
-            rotation.degrees = Utils.angleBetween(position, Input.mousePosition)
+            rotation.degrees = angleBetween(position, Input.mousePosition)
         }
     }
 }

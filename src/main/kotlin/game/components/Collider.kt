@@ -6,7 +6,11 @@ import ecs.Event
 import javafx.geometry.BoundingBox
 import javafx.geometry.Bounds
 
-data class Collider(var bounds: Bounds = BoundingBox(0.0, 0.0, 0.0, 0.0)) : Component {
+data class Collider(val position: Position = Position(),
+                    val size: Size = Size(),
+                    var bounds: Bounds = BoundingBox(
+                            position.x, position.y,
+                            size.width, size.height)) : Component {
 
     companion object {
         val onCollisionEnter: Event<Collision> = Event()

@@ -1,7 +1,10 @@
 package game
 
+import ecs.Entity
 import ecs.Pool
 import ecs.Systems
+import ecs.fromPrefab
+import game.prefabs.PlayerShip
 import game.systems.creation.SpawnEnemies
 import game.systems.destruction.DestroyDeadEnemies
 import game.systems.destruction.DestroyOffScreenEntities
@@ -13,6 +16,7 @@ import game.systems.health.ApplyDamageWhenHit
 import game.systems.health.DisplayPlayerHealth
 import game.systems.health.SubtractHealthWhenReceivedDamage
 import game.systems.player.ControlSystem
+import game.systems.shooting.HandleCooldowns
 import game.systems.shooting.ShootingSystem
 import game.systems.shooting.TargetAndShootAtPlayer
 import game.util.Settings
@@ -27,6 +31,9 @@ import java.lang.System.currentTimeMillis
 import kotlin.concurrent.timer
 
 const val APP_VERSION = 0.1
+
+val PLAYER_ENTITY: Entity = Pool.entity fromPrefab PlayerShip
+
 
 class UppercutApp : App() {
     override val primaryView = MainView::class
@@ -75,10 +82,9 @@ class MainView : View("Project Uppercut v$APP_VERSION") {
         Systems += SpawnEnemies(bounds)
         Systems += TargetAndShootAtPlayer
         Systems += ShootingSystem
+        Systems += HandleCooldowns
         Systems += CollisionDetection
         Systems += DisplayPlayerHealth
-
-        Systems.initialize()
     }
 
     private fun runGameLoop(renderer: RenderSystem) {

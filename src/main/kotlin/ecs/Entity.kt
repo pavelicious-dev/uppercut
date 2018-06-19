@@ -125,10 +125,11 @@ class Entity internal constructor(private val index: Int) {
 
 
     fun printComponents(): String {
-        return components.asSequence()
+        val componentString = components.asSequence()
                 .filterNotNull()
-                .map { it::class.simpleName }
-                .toList().toString()
+                .joinToString(separator = ",\n\t") { it.toString() }
+
+        return "$this: {\n\t$componentString\n}"
     }
 
 

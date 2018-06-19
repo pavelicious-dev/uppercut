@@ -1,26 +1,25 @@
 package game.systems.shooting
 
 import ecs.*
+import game.PLAYER_ENTITY
 import game.components.*
-import game.util.Utils
-import generated.position
-import generated.rotation
-import generated.shooter
+import game.components.Target
+import game.families.ShootingEnemy
+import game.util.angleBetween
+import generated.*
 
-object TargetAndShootAtPlayer : ReactiveSystem, ExecuteSystem {
+object TargetAndShootAtPlayer : IterateSystem {
     override val entities: List<Entity>
-        get() = Pool.family(Enemy::class, Shooter::class, Position::class, Rotation::class)
+        get() = Pool.family(ShootingEnemy)
 
-    private val player by lazy { Pool.family(Player::class).single() }
+    private val player = PLAYER_ENTITY
 
-    override fun execute(deltaTime: Double) {
-        for (entity in entities) {
-            with(entity) {
-                rotation.degrees = Utils.angleBetween(position, player.position)
-                shooter.target = player.position
-                if (shooter.canShoot)
-                    Shooter.onShotFired.dispatch(ShotFired(this))
-            }
+    override fun processEntity(entity: Entity, deltaTime: Double) {
+        with(entity) {
+            rotation.degrees = angleBetween(position, player.position)
+            target = Target(player.position)
+            if (!hasCooldown)
+                Shooter.onShotFired.dispatch(ShotFired(this))
         }
     }
 }

@@ -6,28 +6,47 @@ package generated
 
 import ecs.Component
 import ecs.Entity
-import game.components.*
+import game.components.Collider
+import game.components.Cooldown
+import game.components.Damagable
+import game.components.Damage
+import game.components.Enemy
+import game.components.Health
+import game.components.OffScreen
+import game.components.Player
+import game.components.Position
+import game.components.Projectile
+import game.components.Rotation
+import game.components.Shooter
+import game.components.Size
+import game.components.Speed
+import game.components.Sprite
+import game.components.Target
+import game.components.Velocity
 import kotlin.reflect.KClass
 
 
 
 /* Exact Component Number and indexed Types */
-const val MAX_COMPONENTS = 14
+const val MAX_COMPONENTS = 17
 val COMPONENT_TYPES: HashMap<KClass<out Component>, Int> = hashMapOf(
 	Collider::class to 0,
-	Damagable::class to 1,
-	Damage::class to 2,
-	Enemy::class to 3,
-	Health::class to 4,
-	OffScreen::class to 5,
-	Player::class to 6,
-	Position::class to 7,
-	Projectile::class to 8,
-	Rotation::class to 9,
-	Shooter::class to 10,
-	Size::class to 11,
-	Sprite::class to 12,
-	Velocity::class to 13
+	Cooldown::class to 1,
+	Damagable::class to 2,
+	Damage::class to 3,
+	Enemy::class to 4,
+	Health::class to 5,
+	OffScreen::class to 6,
+	Player::class to 7,
+	Position::class to 8,
+	Projectile::class to 9,
+	Rotation::class to 10,
+	Shooter::class to 11,
+	Size::class to 12,
+	Speed::class to 13,
+	Sprite::class to 14,
+	Target::class to 15,
+	Velocity::class to 16
 )
 
 val KClass<out Component>.index
@@ -38,83 +57,104 @@ val KClass<out Component>.index
 /* Extensions */
 fun Entity.addCollider(init: Collider.() -> Unit) = add<Collider>(init)
 val Entity.hasCollider: Boolean
-    get() = hasComponent<Collider>()
+    get() = has<Collider>()
 var Entity.collider: Collider
     get() = get<Collider>()
     set(value) = add(value)
 
+fun Entity.addCooldown(init: Cooldown.() -> Unit) = add<Cooldown>(init)
+val Entity.hasCooldown: Boolean
+    get() = has<Cooldown>()
+var Entity.cooldown: Cooldown
+    get() = get<Cooldown>()
+    set(value) = add(value)
+
 var Entity.isDamagable: Boolean
-    get() = hasComponent<Damagable>()
+    get() = has<Damagable>()
     set(value) = if (value) add<Damagable> { } else remove<Damagable>()
 
 fun Entity.addDamage(init: Damage.() -> Unit) = add<Damage>(init)
 val Entity.hasDamage: Boolean
-    get() = hasComponent<Damage>()
+    get() = has<Damage>()
 var Entity.damage: Damage
     get() = get<Damage>()
     set(value) = add(value)
 
 var Entity.isEnemy: Boolean
-    get() = hasComponent<Enemy>()
+    get() = has<Enemy>()
     set(value) = if (value) add<Enemy> { } else remove<Enemy>()
 
 fun Entity.addHealth(init: Health.() -> Unit) = add<Health>(init)
 val Entity.hasHealth: Boolean
-    get() = hasComponent<Health>()
+    get() = has<Health>()
 var Entity.health: Health
     get() = get<Health>()
     set(value) = add(value)
 
 var Entity.isOffScreen: Boolean
-    get() = hasComponent<OffScreen>()
+    get() = has<OffScreen>()
     set(value) = if (value) add<OffScreen> { } else remove<OffScreen>()
 
 var Entity.isPlayer: Boolean
-    get() = hasComponent<Player>()
+    get() = has<Player>()
     set(value) = if (value) add<Player> { } else remove<Player>()
 
 fun Entity.addPosition(init: Position.() -> Unit) = add<Position>(init)
 val Entity.hasPosition: Boolean
-    get() = hasComponent<Position>()
+    get() = has<Position>()
 var Entity.position: Position
     get() = get<Position>()
     set(value) = add(value)
 
 var Entity.isProjectile: Boolean
-    get() = hasComponent<Projectile>()
+    get() = has<Projectile>()
     set(value) = if (value) add<Projectile> { } else remove<Projectile>()
 
 fun Entity.addRotation(init: Rotation.() -> Unit) = add<Rotation>(init)
 val Entity.hasRotation: Boolean
-    get() = hasComponent<Rotation>()
+    get() = has<Rotation>()
 var Entity.rotation: Rotation
     get() = get<Rotation>()
     set(value) = add(value)
 
 fun Entity.addShooter(init: Shooter.() -> Unit) = add<Shooter>(init)
 val Entity.hasShooter: Boolean
-    get() = hasComponent<Shooter>()
+    get() = has<Shooter>()
 var Entity.shooter: Shooter
     get() = get<Shooter>()
     set(value) = add(value)
 
 fun Entity.addSize(init: Size.() -> Unit) = add<Size>(init)
 val Entity.hasSize: Boolean
-    get() = hasComponent<Size>()
+    get() = has<Size>()
 var Entity.size: Size
     get() = get<Size>()
     set(value) = add(value)
 
+fun Entity.addSpeed(init: Speed.() -> Unit) = add<Speed>(init)
+val Entity.hasSpeed: Boolean
+    get() = has<Speed>()
+var Entity.speed: Speed
+    get() = get<Speed>()
+    set(value) = add(value)
+
 fun Entity.addSprite(init: Sprite.() -> Unit) = add<Sprite>(init)
 val Entity.hasSprite: Boolean
-    get() = hasComponent<Sprite>()
+    get() = has<Sprite>()
 var Entity.sprite: Sprite
     get() = get<Sprite>()
     set(value) = add(value)
 
+fun Entity.addTarget(init: Target.() -> Unit) = add<Target>(init)
+val Entity.hasTarget: Boolean
+    get() = has<Target>()
+var Entity.target: Target
+    get() = get<Target>()
+    set(value) = add(value)
+
 fun Entity.addVelocity(init: Velocity.() -> Unit) = add<Velocity>(init)
 val Entity.hasVelocity: Boolean
-    get() = hasComponent<Velocity>()
+    get() = has<Velocity>()
 var Entity.velocity: Velocity
     get() = get<Velocity>()
     set(value) = add(value)
