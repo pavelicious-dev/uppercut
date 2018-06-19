@@ -11,10 +11,15 @@ class Event<A : Event.Arguments> {
     }
 
     @Synchronized
+    operator fun minusAssign(listener: EventListener<in A>) {
+        listeners.remove(listener)
+    }
+
+    @Synchronized
     fun dispatch(arguments: A) {
         for ((filter, handler) in listeners)
             if (filter.invoke(arguments))
-                launch { handler.invoke(arguments) }
+                handler.invoke(arguments)
     }
 
     interface Arguments
@@ -24,5 +29,5 @@ typealias EventHandler<A> = (A) -> Unit
 
 typealias EventFilter<A> = (A) -> Boolean
 
-data class EventListener<A>(val filter: EventFilter<A> = {true},
-                            val handler: EventHandler<A>)
+data class EventListener<A>(var filter: EventFilter<A> = { true },
+                            var handler: EventHandler<A> = {  })

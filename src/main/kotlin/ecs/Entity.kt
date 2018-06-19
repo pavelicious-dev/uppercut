@@ -1,6 +1,7 @@
 package ecs
 
 import generated.*
+import tornadofx.*
 import java.util.*
 import kotlin.reflect.KClass
 import kotlin.reflect.full.createInstance
@@ -16,8 +17,11 @@ class Entity internal constructor(private val index: Int) {
      * Adds a single [Component]
      */
     fun add(component: Component) {
-        addComponent(component)
-        Component.onComponentAdded.dispatch(ComponentAdded(this, component))
+        val old = addComponent(component)
+        when (old) {
+            null -> Component.onComponentAdded.dispatch(ComponentAdded(this, component))
+            else -> Component.onComponentReplaced.dispatch(ComponentReplaced(this, old, component))
+        }
     }
 
 
@@ -32,12 +36,17 @@ class Entity internal constructor(private val index: Int) {
 
 
     /**
-     * Operates on the actual [components] array and sets the according [componentBits]
+     * Operates on the actual [components] array and sets the according [componentBits].
+     * Returns the old component when replaced
      */
-    private fun addComponent(component: Component) {
+    private fun addComponent(component: Component): Component? {
         val index = component::class.index
+        val existing = components[index]
+
         components[index] = component
         componentBits[index] = true
+
+        return existing
     }
 
 
@@ -46,18 +55,36 @@ class Entity internal constructor(private val index: Int) {
      * without triggering the [Component.onComponentAdded] event each time
      */
     fun add(components: List<Component>) {
-        for (component in components)
-            addComponent(component)
+        val oldAndNew = components
+                .map { Pair(addComponent(it), it) }
+                .partition { it.first == null }
 
-        Component.onComponentsAdded.dispatch(ComponentsAdded(this, components))
+        val added = oldAndNew.first.map { it.second }
+        if (added.isNotEmpty())
+            Component.onComponentsAdded.dispatch(ComponentsAdded(this, added))
+
+        val replaced = oldAndNew.second.toMap()
+        if (replaced.isNotEmpty())
+            Component.onComponentsReplaced.dispatch(
+                    ComponentsReplaced(this,
+                            replaced.keys.filterNotNull(),
+                            replaced.values.toList()))
+    }
+
+
+    /**
+     * Convenience function for [hasComponent]
+     */
+    inline fun <reified T : Component> has(): Boolean {
+        return hasComponent(T::class)
     }
 
 
     /**
      * Tells whether this [Entity] has a [Component] of the given type
      */
-    inline fun <reified T : Component> hasComponent(): Boolean {
-        return components[T::class.index] != null
+    fun hasComponent(type: KClass<out Component>): Boolean {
+        return components[type.index] != null
     }
 
 

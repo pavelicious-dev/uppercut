@@ -20,8 +20,8 @@ object Mapper {
 
 
     /**
-     * Returns true when the [entity] hasComponent every component the [family] requires.
-     * If the [entity] hasComponent additional components it still belongs to the given [family].
+     * Returns true when the [entity] has every component the [family] requires.
+     * If the [entity] has additional components it still belongs to the given [family].
      */
     fun belongsToFamily(entity: Entity, family: BitSet): Boolean {
         val entityBits = entity.componentBits.clone() as BitSet

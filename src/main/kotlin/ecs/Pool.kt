@@ -131,4 +131,15 @@ infix fun Entity.ofFamily(family: Family): Entity {
     return this
 }
 
+infix fun Entity.fromPrefab(prefab: Prefab): Entity {
+    add(prefab.initComponents)
+
+    prefab.baseFamily?.let {
+        add(it.componentSet
+                .filter { !hasComponent(it) }
+                .map { it.createInstance() })
+    }
+    return this
+}
+
 fun Entity.destroy() = Pool.destroy(this)
