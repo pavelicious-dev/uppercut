@@ -15,9 +15,7 @@ class Entity internal constructor(private val index: Int) {
         val index = component::class.index
         components[index] = component
         componentBits[index] = true
-//        onComponentAdded.dispatch(this, ComponentAdded(component))
-
-        ComponentEvents.onComponentAdded.dispatch(ComponentArguments(this, component))
+        Component.onComponentAdded.dispatch(ComponentArguments(this, component))
     }
 
     inline fun <reified T : Component> add(init: T.() -> Unit) {
@@ -43,8 +41,7 @@ class Entity internal constructor(private val index: Int) {
         component?.let {
             components[index] = null
             componentBits[index] = false
-
-            ComponentEvents.onComponentRemoved.dispatch(ComponentArguments(this, it))
+            Component.onComponentRemoved.dispatch(ComponentArguments(this, it))
         }
     }
 
@@ -65,15 +62,14 @@ class Entity internal constructor(private val index: Int) {
                 .map { it::class.simpleName }
                 .toList().toString()
     }
+
+    companion object {
+        val onEntityAdded: Event<EntityAdded> = Event()
+        val onEntityRemoved: Event<EntityRemoved> = Event()
+    }
 }
 
 
 data class EntityAdded(val entity: Entity) : Event.Arguments
 
 data class EntityRemoved(val entity: Entity) : Event.Arguments
-
-
-object EntityEvents {
-    val onEntityAdded: Event<EntityAdded> = Event()
-    val onEntityRemoved: Event<EntityRemoved> = Event()
-}

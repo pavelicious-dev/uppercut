@@ -18,11 +18,11 @@ object CollisionDetection : ReactiveSystem, ExecuteSystem {
                 val collider2 = entity2.collider
 
                 if (collider1.bounds.intersects(collider2.bounds)) {
-                    CollisionEvents.onCollisionEnter.dispatch(Collision(entity1, entity2))
-                    CollisionEvents.onCollisionEnter.dispatch(Collision(entity2, entity1))
+                    Collider.onCollisionEnter.dispatch(Collision(entity1, entity2))
+                    Collider.onCollisionEnter.dispatch(Collision(entity2, entity1))
                 } else {
-                    CollisionEvents.onCollisionExit.dispatch(Collision(entity1, entity2))
-                    CollisionEvents.onCollisionExit.dispatch(Collision(entity2, entity1))
+                    Collider.onCollisionExit.dispatch(Collision(entity1, entity2))
+                    Collider.onCollisionExit.dispatch(Collision(entity2, entity1))
                 }
             }
         }

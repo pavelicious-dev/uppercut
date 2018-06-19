@@ -5,10 +5,13 @@ import game.components.OffScreen
 
 object DestroyOffScreenEntities : EventSystem<ComponentArguments> {
     override val event: Event<ComponentArguments>
-        get() = ComponentEvents.onComponentAdded
+        get() = Component.onComponentAdded
 
-    override fun handle(arguments: ComponentArguments) {
-        if (arguments.component is OffScreen)
-            arguments.entity.destroy()
+    override val filter: EventFilter<ComponentArguments>
+        get() = { true }
+
+    override fun handle(args: ComponentArguments) {
+        if (args.component is OffScreen)
+            args.entity.destroy()
     }
 }

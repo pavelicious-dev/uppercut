@@ -6,16 +6,19 @@ import generated.*
 
 object ApplyDamageWhenHit : EventSystem<Collision> {
     override val event: Event<Collision>
-        get() = CollisionEvents.onCollisionEnter
+        get() = Collider.onCollisionEnter
 
-    override fun handle(arguments: Collision) {
-        val damagable = arguments.source.isDamagable && arguments.other.isProjectile
-        val enemies = arguments.source.isEnemy && arguments.other.isEnemy
-        val friends = arguments.source.isPlayer && arguments.other.isPlayer
+    override val filter: EventFilter<Collision>
+        get() = { args ->
+            val damagable = args.source.isDamagable && args.other.isProjectile
+            val enemies = args.source.isEnemy && args.other.isEnemy
+            val friends = args.source.isPlayer && args.other.isPlayer
 
-        if (damagable && !enemies && !friends) {
-            HealthEvents.onDamageReceived.dispatch(DamageReceived(arguments.source, arguments.other.damage.value))
-            arguments.other.destroy()
+            damagable && !enemies && !friends
         }
+
+    override fun handle(args: Collision) {
+        Health.onDamageReceived.dispatch(DamageReceived(args.source, args.other.damage.value))
+        args.other.destroy()
     }
 }

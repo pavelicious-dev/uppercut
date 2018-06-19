@@ -25,12 +25,13 @@ interface ReactiveSystem {
 
 interface EventSystem<A : Event.Arguments> : InitializeSystem {
     val event: Event<A>
+    val filter: EventFilter<A>
 
     override fun initialize() {
-        event +=  { arguments ->  handle(arguments) }
+        event +=  EventListener(filter = filter){ arguments ->  handle(arguments) }
     }
     
-    fun handle(arguments: A)
+    fun handle(args: A)
 }
 
 interface IterateSystem : ReactiveSystem, ExecuteSystem {

@@ -12,11 +12,17 @@ class Event<A : Event.Arguments> {
 
     @Synchronized
     fun dispatch(arguments: A) {
-        for (listener in listeners)
-            launch { listener.invoke(arguments) }
+        for ((filter, handler) in listeners)
+            if (filter.invoke(arguments))
+                launch { handler.invoke(arguments) }
     }
 
     interface Arguments
 }
 
-typealias EventListener<A> = (A) -> Unit
+typealias EventHandler<A> = (A) -> Unit
+
+typealias EventFilter<A> = (A) -> Boolean
+
+data class EventListener<A>(val filter: EventFilter<A> = {true},
+                            val handler: EventHandler<A>)

@@ -9,16 +9,19 @@ import kotlin.concurrent.schedule
 
 object ShootingSystem : EventSystem<ShotFired> {
     override val event: Event<ShotFired>
-        get() = ShootEvents.onShotFired
+        get() = Shooter.onShotFired
 
-    override fun handle(arguments: ShotFired) {
-        spawnProjectile(arguments.entity)
+    override val filter: EventFilter<ShotFired>
+        get() = { true }
 
-        val shooter = arguments.entity.shooter
+    override fun handle(args: ShotFired) {
+        spawnProjectile(args.entity)
+
+        val shooter = args.entity.shooter
         shooter.canShoot = false
         Timer().schedule(shooter.cooldown, {
             shooter.canShoot = true
-            ShootEvents.onCooldownFinished.dispatch(CooldownFinished(arguments.entity))
+            Shooter.onCooldownFinished.dispatch(CooldownFinished(args.entity))
         })
     }
 

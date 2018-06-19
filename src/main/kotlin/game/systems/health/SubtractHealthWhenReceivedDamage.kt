@@ -6,18 +6,18 @@ import generated.*
 
 object SubtractHealthWhenReceivedDamage : EventSystem<DamageReceived> {
     override val event: Event<DamageReceived>
-        get() = HealthEvents.onDamageReceived
+        get() = Health.onDamageReceived
 
-    override fun handle(arguments: DamageReceived) {
-        if (!arguments.entity.hasHealth)
-            return
+    override val filter: EventFilter<DamageReceived>
+        get() = { args -> args.entity.hasHealth }
 
-        val health = arguments.entity.health
-        val newHealth = health.value - arguments.damage
+    override fun handle(args: DamageReceived) {
+        val health = args.entity.health
+        val newHealth = health.value - args.damage
 
-        arguments.entity.health = health.copy(value = newHealth)
+        args.entity.health = health.copy(value = newHealth)
 
         if (newHealth <= 0)
-            HealthEvents.onDeath.dispatch(Death(arguments.entity))
+            Health.onDeath.dispatch(Death(args.entity))
     }
 }

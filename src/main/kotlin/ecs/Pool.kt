@@ -11,8 +11,8 @@ object Pool {
     private val entitiesToDestroy: MutableSet<Entity> = mutableSetOf()
 
     init {
-        ComponentEvents.onComponentAdded += { args -> updateFamilies(args.entity) }
-        ComponentEvents.onComponentRemoved += { args -> updateFamilies(args.entity) }
+        Component.onComponentAdded += EventListener { args -> updateFamilies(args.entity) }
+        Component.onComponentRemoved += EventListener { args -> updateFamilies(args.entity) }
     }
 
 
@@ -89,12 +89,12 @@ object Pool {
                     first.forEach {
                         entity.families.add(it.key)
                         safeAdd(it.value, entity)
-                        FamilyEvents.onFamilyChanged.dispatch(FamilyArguments(it.key))
+                        Family.onFamilyChanged.dispatch(FamilyArguments(it.key))
                     }
                     second.forEach {
                         entity.families.remove(it.key)
                         safeRemove(it.value, entity)
-                        FamilyEvents.onFamilyChanged.dispatch(FamilyArguments(it.key))
+                        Family.onFamilyChanged.dispatch(FamilyArguments(it.key))
                     }
                 }
     }

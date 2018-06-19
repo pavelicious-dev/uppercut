@@ -19,15 +19,14 @@ class ControlSystem(private val bounds: Bounds) : ExecuteSystem {
     init {
         initializePlayer()
 
-        Input.onMouseClicked += {
+        Input.onMouseClicked += EventListener {
             val shooter = controllable.shooter
             if (shooter.canShoot)
-                ShootEvents.onShotFired.dispatch(ShotFired(controllable))
+                Shooter.onShotFired.dispatch(ShotFired(controllable))
         }
 
-        Input.onKeyPressed += {
-            if (it.key == KeyCode.SPACE)
-                Systems.stop = !Systems.stop
+        Input.onKeyPressed += EventListener(filter = {args -> args.key == KeyCode.SPACE}) {
+            Systems.stop = !Systems.stop
         }
     }
 

@@ -19,7 +19,7 @@ object TargetAndShootAtPlayer : ReactiveSystem, ExecuteSystem {
                 rotation.degrees = Utils.angleBetween(position, player.position)
                 shooter.target = player.position
                 if (shooter.canShoot)
-                    ShootEvents.onShotFired.dispatch(ShotFired(this))
+                    Shooter.onShotFired.dispatch(ShotFired(this))
             }
         }
     }

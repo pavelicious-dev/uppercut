@@ -28,11 +28,9 @@ open class Family(base: Family? = null, vararg components: KClass<out Component>
         fun of(vararg components: KClass<out Component>): Family {
             return Family(null, *components)
         }
+
+        val onFamilyChanged: Event<FamilyArguments> = Event()
     }
 }
 
 data class FamilyArguments(val family: BitSet) : Event.Arguments
-
-object FamilyEvents {
-    val onFamilyChanged: Event<FamilyArguments> = Event()
-}
