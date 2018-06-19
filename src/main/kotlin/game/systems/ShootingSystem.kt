@@ -33,7 +33,7 @@ object ShootingSystem : EventSystem<ShotFired> {
             isPlayer = entity.isPlayer
             isEnemy = entity.isEnemy
 
-            position = entity.position.copy()
+            position = Utils.middleOfImage(entity.position.copy(), entity.size)
             rotation = entity.rotation.copy()
 
             addCollider {  }

@@ -60,7 +60,7 @@ class ControlSystem(private val bounds: Bounds) : ExecuteSystem {
         with(controllable) {
             shooter.target = Input.mousePosition
             velocity = Velocity(horizontal, vertical)
-            rotation.degrees = Utils.angleBetween(position, Input.mousePosition)
+            rotation.degrees = Utils.angleBetween(position, Utils.middleOfImage(Input.mousePosition, Size(-48.0, -46.0)))
         }
     }
 }
