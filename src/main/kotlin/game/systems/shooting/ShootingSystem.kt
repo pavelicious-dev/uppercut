@@ -3,6 +3,7 @@ package game.systems.shooting
 import ecs.*
 import game.components.*
 import game.prefabs.Bullet
+import game.util.center
 import game.util.normalizedDirection
 import generated.*
 
@@ -24,7 +25,7 @@ object ShootingSystem : EventSystem<ShotFired> {
         val bullet = Pool.entity fromPrefab Bullet
         with(bullet) {
             sprite = Sprite(fileName = if (entity.isPlayer) "laser-blue.png" else "laser-red.png")
-            position = entity.position.copy()
+            position = center(entity.position, entity.size)
             rotation = entity.rotation.copy()
             damage = entity.damage.copy()
             isPlayer = entity.isPlayer

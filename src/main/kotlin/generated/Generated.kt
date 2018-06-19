@@ -12,7 +12,6 @@ import game.components.Damagable
 import game.components.Damage
 import game.components.Enemy
 import game.components.Health
-import game.components.OffScreen
 import game.components.Player
 import game.components.Position
 import game.components.Projectile
@@ -22,6 +21,7 @@ import game.components.Size
 import game.components.Speed
 import game.components.Sprite
 import game.components.Target
+import game.components.ToKill
 import game.components.Velocity
 import kotlin.reflect.KClass
 
@@ -36,16 +36,16 @@ val COMPONENT_TYPES: HashMap<KClass<out Component>, Int> = hashMapOf(
 	Damage::class to 3,
 	Enemy::class to 4,
 	Health::class to 5,
-	OffScreen::class to 6,
-	Player::class to 7,
-	Position::class to 8,
-	Projectile::class to 9,
-	Rotation::class to 10,
-	Shooter::class to 11,
-	Size::class to 12,
-	Speed::class to 13,
-	Sprite::class to 14,
-	Target::class to 15,
+	Player::class to 6,
+	Position::class to 7,
+	Projectile::class to 8,
+	Rotation::class to 9,
+	Shooter::class to 10,
+	Size::class to 11,
+	Speed::class to 12,
+	Sprite::class to 13,
+	Target::class to 14,
+	ToKill::class to 15,
 	Velocity::class to 16
 )
 
@@ -90,10 +90,6 @@ val Entity.hasHealth: Boolean
 var Entity.health: Health
     get() = get<Health>()
     set(value) = add(value)
-
-var Entity.isOffScreen: Boolean
-    get() = has<OffScreen>()
-    set(value) = if (value) add<OffScreen> { } else remove<OffScreen>()
 
 var Entity.isPlayer: Boolean
     get() = has<Player>()
@@ -151,6 +147,10 @@ val Entity.hasTarget: Boolean
 var Entity.target: Target
     get() = get<Target>()
     set(value) = add(value)
+
+var Entity.isToKill: Boolean
+    get() = has<ToKill>()
+    set(value) = if (value) add<ToKill> { } else remove<ToKill>()
 
 fun Entity.addVelocity(init: Velocity.() -> Unit) = add<Velocity>(init)
 val Entity.hasVelocity: Boolean

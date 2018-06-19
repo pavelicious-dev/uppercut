@@ -34,6 +34,6 @@ class MovementSystem(val bounds: Bounds) : ReactiveSystem, ExecuteSystem {
                 size = entity.size.copy())
 
         if (!bounds.intersects(entity.collider.bounds))
-            entity.isOffScreen = true
+            entity.isToKill = true
     }
 }

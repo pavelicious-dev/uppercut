@@ -1,7 +1,7 @@
 package game.systems.destruction
 
 import ecs.*
-import game.components.OffScreen
+import game.components.ToKill
 
 object DestroyOffScreenEntities : EventSystem<ComponentAdded> {
     override val event: Event<ComponentAdded>
@@ -11,7 +11,7 @@ object DestroyOffScreenEntities : EventSystem<ComponentAdded> {
         get() = { true }
 
     override fun handle(args: ComponentAdded) {
-        if (args.component is OffScreen)
+        if (args.component is ToKill)
             args.entity.destroy()
     }
 }
