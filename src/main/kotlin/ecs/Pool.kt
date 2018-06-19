@@ -11,8 +11,9 @@ object Pool {
     private val entitiesToDestroy: MutableSet<Entity> = mutableSetOf()
 
     init {
-        Component.onComponentAdded += EventListener { args -> updateFamilies(args.entity) }
-        Component.onComponentRemoved += EventListener { args -> updateFamilies(args.entity) }
+        Component.onComponentAdded += EventListener { args -> updateFamilies(args) }
+        Component.onComponentsAdded += EventListener { args -> updateFamilies(args) }
+        Component.onComponentRemoved += EventListener { args -> updateFamilies(args) }
     }
 
 
@@ -44,11 +45,15 @@ object Pool {
         val familyBits = family.componentBits
         return families.getOrPut(familyBits, {
             entities.asSequence()
-                    .filter { Mapper.belongsToFamily(it, familyBits) }
+                    .filter { it.belongsToFamily(familyBits) }
                     .toMutableList()
         }).toList()
     }
 
+
+    /**
+     * Adds an [entity] to the given collection in a thread-safe way
+     */
     @Synchronized
     private fun safeAdd(entities: MutableList<Entity>, entity: Entity) {
         val iterator = entities.listIterator()
@@ -59,6 +64,10 @@ object Pool {
         iterator.add(entity)
     }
 
+
+    /**
+     * Removes an [entity] from the given collection in a thread-safe way
+     */
     @Synchronized
     private fun safeRemove(entities: MutableList<Entity>, entity: Entity) {
         val iterator = entities.listIterator()
@@ -70,6 +79,10 @@ object Pool {
         }
     }
 
+
+    /**
+     * Destroys all entities whose [Entity.destroy] function was called this cycle
+     */
     @Synchronized
     fun cleanup() {
         for (entity in entitiesToDestroy) {
@@ -77,33 +90,44 @@ object Pool {
 
             for (family in entity.families)
                 safeRemove(families.getValue(family), entity)
+
+            safeRemove(entities, entity)
         }
         entitiesToDestroy.clear()
     }
 
     @Synchronized
-    private fun updateFamilies(entity: Entity) {
-        families.asSequence()
-                .partition { Mapper.belongsToFamily(entity, it.key) }
-                .run {
-                    first.forEach {
+    private fun updateFamilies(args: ComponentArguments) {
+        fun addToFittingFamilies(entity: Entity) {
+            families.asSequence()
+                    .filter { entity.belongsToFamily(it.key) && it.key !in entity.families }
+                    .forEach {
                         entity.families.add(it.key)
                         safeAdd(it.value, entity)
                         Family.onFamilyChanged.dispatch(FamilyArguments(it.key))
                     }
-                    second.forEach {
+        }
+
+        fun removeFromFittingFamilies(entity: Entity) {
+            families.asSequence()
+                    .filter { !entity.belongsToFamily(it.key) && it.key in entity.families }
+                    .forEach {
                         entity.families.remove(it.key)
                         safeRemove(it.value, entity)
                         Family.onFamilyChanged.dispatch(FamilyArguments(it.key))
                     }
-                }
+        }
+
+        when (args) {
+            is ComponentAdded -> addToFittingFamilies(args.entity)
+            is ComponentsAdded -> addToFittingFamilies(args.entity)
+            is ComponentRemoved -> removeFromFittingFamilies(args.entity)
+        }
     }
 }
 
 infix fun Entity.ofFamily(family: Family): Entity {
-    for (component in family.componentSet)
-        this.add(component.createInstance())
-
+    add(family.componentSet.map { it.createInstance() })
     return this
 }
 
