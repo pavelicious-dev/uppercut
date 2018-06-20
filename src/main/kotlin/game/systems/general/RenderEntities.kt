@@ -3,7 +3,7 @@ package game.systems.general
 import ecs.Entity
 import ecs.Pool
 import ecs.systems.EntityObserver
-import ecs.systems.ExecuteSystem
+import ecs.systems.RenderSystem
 import game.components.Position
 import game.components.Rotation
 import game.components.Size
@@ -17,7 +17,7 @@ import javafx.scene.image.Image
 import javafx.scene.layout.StackPane
 import javafx.scene.paint.Color
 
-class RenderSystem(screen: StackPane, val bounds: Bounds) : ExecuteSystem(), EntityObserver {
+class RenderEntities(screen: StackPane, val bounds: Bounds) : RenderSystem(), EntityObserver {
     private val cachedImages: HashMap<String, Image> = hashMapOf()
     private val layers: Array<Canvas> = Array(5, { Canvas(bounds.width, bounds.height) })
 
@@ -28,15 +28,15 @@ class RenderSystem(screen: StackPane, val bounds: Bounds) : ExecuteSystem(), Ent
     override val entities: List<Entity>
         get() = Pool.family(Renderable)
 
-    override fun execute(deltaTime: Double) {
-        for (layer in layers) {
-            val graphics = layer.graphicsContext2D
-            graphics.clearRect(0.0, 0.0, layer.width, layer.height)
-        }
+    override fun render() {
+        val background = layers[0].graphicsContext2D
+        background.fill = Color.BLACK
+        background.fillRect(0.0, 0.0, bounds.width, bounds.height)
 
-        val topLayer = layers.last().graphicsContext2D
-        topLayer.stroke = Color.BLACK
-        topLayer.strokeRect(0.0, 0.0, bounds.width, bounds.height)
+        for (i in 1 until layers.size) {
+            val graphics = layers[i].graphicsContext2D
+            graphics.clearRect(0.0, 0.0, layers[i].width, layers[i].height)
+        }
 
         for (entity in entities) {
             val sprite = entity.get<Sprite>()

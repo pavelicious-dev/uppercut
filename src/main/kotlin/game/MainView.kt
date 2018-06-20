@@ -11,7 +11,7 @@ import game.systems.destruction.DestroyOffScreenEntities
 import game.systems.general.CollisionDetection
 import game.systems.general.Input
 import game.systems.general.MovementSystem
-import game.systems.general.RenderSystem
+import game.systems.general.RenderEntities
 import game.systems.health.ApplyDamageWhenHit
 import game.systems.health.DisplayPlayerHealth
 import game.systems.health.SubtractHealthWhenReceivedDamage
@@ -22,9 +22,12 @@ import game.systems.shooting.TargetAndShootAtPlayer
 import game.util.Settings
 import game.util.Time
 import javafx.application.Application
+import javafx.event.EventHandler
 import javafx.geometry.BoundingBox
 import javafx.geometry.Bounds
+import javafx.scene.control.CheckBox
 import javafx.scene.control.Label
+import javafx.scene.layout.Pane
 import javafx.scene.layout.StackPane
 import tornadofx.*
 import java.lang.System.currentTimeMillis
@@ -43,6 +46,7 @@ class MainView : View("Project Uppercut v$APP_VERSION") {
     lateinit var screen: StackPane
     lateinit var fpsText: Label
     lateinit var entityText: Label
+    lateinit var systemsWindow: Pane
 
     private val bounds: Bounds = BoundingBox(0.0, 0.0, 800.0, 600.0)
 
@@ -60,21 +64,28 @@ class MainView : View("Project Uppercut v$APP_VERSION") {
         }
         screen = StackPane()
         center = screen
+
+        systemsWindow = vbox {
+            prefWidth = 150.0
+            spacing = 2.0
+            label("Systems running")
+        }
+        left = systemsWindow
     }
 
     init {
-        initializeSytems()
+        initializeSystems()
+        initializeSystemsWindow()
 
-        val renderer = RenderSystem(screen, bounds)
-        runGameLoop(renderer)
+        runGameLoop()
     }
 
-    private fun initializeSytems() {
-
+    private fun initializeSystems() {
         Input.pane = screen
         Systems += Input
         Systems += MovementSystem(bounds)
         Systems += ControlSystem(bounds)
+        Systems += RenderEntities(screen, bounds)
         Systems += DestroyOffScreenEntities
         Systems += DestroyDeadEnemies
         Systems += ApplyDamageWhenHit
@@ -87,7 +98,19 @@ class MainView : View("Project Uppercut v$APP_VERSION") {
         Systems += DisplayPlayerHealth
     }
 
-    private fun runGameLoop(renderer: RenderSystem) {
+    private fun initializeSystemsWindow() {
+        val boxes = Systems.updateSystems.map {
+            val box = CheckBox(it::class.simpleName)
+            box.isSelected = true
+            box.onAction = EventHandler { event ->
+                it.isRunning = (event.source as CheckBox).isSelected
+            }
+            return@map box
+        }
+        systemsWindow.children.addAll(boxes)
+    }
+
+    private fun runGameLoop() {
         var currentTime = currentTimeMillis()
         timer(period = 16L) {
             val newTime = currentTimeMillis()
@@ -98,7 +121,7 @@ class MainView : View("Project Uppercut v$APP_VERSION") {
             runAsync {
                 Systems.update(delta)
             } ui {
-                renderer.execute(delta)
+                Systems.render()
                 updateUI()
                 if (!screen.isFocused)
                     screen.requestFocus()

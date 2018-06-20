@@ -39,7 +39,7 @@ class ControlSystem(private val bounds: Bounds) : ExecuteSystem(), Initializer {
 
         Input.onKeyPressed += EventListener(
                 filter = {args -> args.key == KeyCode.SPACE}) {
-            Systems.stopAllSystems = !Systems.stopAllSystems
+            Systems.stopExecuting = !Systems.stopExecuting
         }
     }
 
