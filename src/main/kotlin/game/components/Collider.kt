@@ -9,7 +9,8 @@ import javafx.geometry.Bounds
 data class Collider(val position: Position = Position(),
                     val size: Size = Size(),
                     var bounds: Bounds = BoundingBox(
-                            position.x, position.y,
+                            position.x - size.width / 2,
+                            position.y - size.height / 2,
                             size.width, size.height)) : Component {
 
     companion object {

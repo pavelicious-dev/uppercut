@@ -26,7 +26,7 @@ object ShootingSystem : EventSystem<ShotFired>() {
         val bullet = Pool.entity fromPrefab Bullet
         with(bullet) {
             sprite = Sprite(fileName = if (entity.isPlayer) "laser-blue.png" else "laser-red.png")
-            position = center(entity.position, entity.size)
+            position = entity.position
             rotation = entity.rotation.copy()
             damage = entity.damage.copy()
             isPlayer = entity.isPlayer

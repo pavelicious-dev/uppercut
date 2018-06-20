@@ -36,6 +36,7 @@ import kotlin.concurrent.timer
 const val APP_VERSION = 0.1
 
 val PLAYER_ENTITY: Entity = Pool.entity fromPrefab PlayerShip
+val WORLD_BOUNDS: Bounds = BoundingBox(0.0, 0.0, 800.0, 600.0)
 
 
 class UppercutApp : App() {
@@ -48,11 +49,9 @@ class MainView : View("Project Uppercut v$APP_VERSION") {
     lateinit var entityText: Label
     lateinit var systemsWindow: Pane
 
-    private val bounds: Bounds = BoundingBox(0.0, 0.0, 800.0, 600.0)
-
     override val root = borderpane {
-        prefWidth = bounds.width
-        prefHeight = bounds.height + 20.0
+        prefWidth = WORLD_BOUNDS.width
+        prefHeight = WORLD_BOUNDS.height + 20.0
         top = hbox {
             fpsText = label()
             spacer {  }
@@ -83,14 +82,14 @@ class MainView : View("Project Uppercut v$APP_VERSION") {
     private fun initializeSystems() {
         Input.pane = screen
         Systems += Input
-        Systems += MovementSystem(bounds)
-        Systems += ControlSystem(bounds)
-        Systems += RenderEntities(screen, bounds)
+        Systems += MovementSystem
+        Systems += ControlSystem
+        Systems += RenderEntities(screen)
         Systems += DestroyOffScreenEntities
         Systems += DestroyDeadEnemies
         Systems += ApplyDamageWhenHit
         Systems += SubtractHealthWhenReceivedDamage
-        Systems += SpawnEnemies(bounds)
+        Systems += SpawnEnemies
         Systems += TargetAndShootAtPlayer
         Systems += ShootingSystem
         Systems += HandleCooldowns

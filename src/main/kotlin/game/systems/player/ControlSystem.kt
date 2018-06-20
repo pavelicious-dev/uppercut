@@ -5,15 +5,15 @@ import ecs.Initializer
 import ecs.Systems
 import ecs.systems.ExecuteSystem
 import game.PLAYER_ENTITY
+import game.WORLD_BOUNDS
 import game.components.*
 import game.components.Target
 import game.systems.general.Input
 import game.util.angleBetween
 import generated.*
-import javafx.geometry.Bounds
 import javafx.scene.input.KeyCode
 
-class ControlSystem(private val bounds: Bounds) : ExecuteSystem(), Initializer {
+object ControlSystem : ExecuteSystem(), Initializer {
 
     private val player = PLAYER_ENTITY
 
@@ -25,8 +25,8 @@ class ControlSystem(private val bounds: Bounds) : ExecuteSystem(), Initializer {
     private fun initializePlayer() {
         with(player) {
             position = Position(
-                    x = bounds.width / 2.0 - size.width / 2.0,
-                    y = bounds.height / 2.0 - size.height / 2.0
+                    x = WORLD_BOUNDS.width / 2.0 - size.width / 2.0,
+                    y = WORLD_BOUNDS.height / 2.0 - size.height / 2.0
             )
         }
     }

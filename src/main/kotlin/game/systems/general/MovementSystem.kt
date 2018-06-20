@@ -3,13 +3,13 @@ package game.systems.general
 import ecs.Entity
 import ecs.Pool
 import ecs.systems.EntitySystem
+import game.WORLD_BOUNDS
 import game.components.Collider
 import game.components.Position
 import game.families.Moveable
 import generated.*
-import javafx.geometry.Bounds
 
-class MovementSystem(val bounds: Bounds) : EntitySystem() {
+object MovementSystem : EntitySystem() {
     override val entities: List<Entity>
         get() = Pool.family(Moveable)
 
@@ -30,7 +30,7 @@ class MovementSystem(val bounds: Bounds) : EntitySystem() {
                 position = entity.position.copy(),
                 size = entity.size.copy())
 
-        if (!bounds.intersects(entity.collider.bounds))
+        if (!WORLD_BOUNDS.intersects(entity.collider.bounds))
             entity.isToKill = true
     }
 }

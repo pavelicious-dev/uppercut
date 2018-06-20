@@ -4,13 +4,16 @@ import ecs.Entity
 import ecs.Initializer
 import ecs.Pool
 import ecs.systems.ExecuteSystem
+import ecs.systems.RenderSystem
 import game.PLAYER_ENTITY
+import game.WORLD_BOUNDS
 import game.components.Position
+import game.components.Rotation
 import game.components.Size
 import game.components.Sprite
 import generated.*
 
-object DisplayPlayerHealth : ExecuteSystem(), Initializer {
+object DisplayPlayerHealth : RenderSystem(), Initializer {
     private val player = PLAYER_ENTITY
 
     lateinit var outLine: Entity
@@ -19,19 +22,23 @@ object DisplayPlayerHealth : ExecuteSystem(), Initializer {
     override fun initialize() {
         outLine = Pool.entity {
             sprite = Sprite("health-outline.png", 4)
-            size = Size(222.0, 39.0)
-            position = Position(10.0, 10.0)
-            addRotation {  }
+            size = Size(222.0, 19.0)
+            rotation = Rotation(0.0)
+            position = Position(
+                    x = WORLD_BOUNDS.width / 2,
+                    y = 10.0 + size.height / 2)
         }
         fill = Pool.entity {
             sprite = Sprite("health-fill.png", 4)
-            size = Size(34.0, 37.0)
-            position = Position(11.0, 11.0)
-            addRotation {  }
+            size = Size(220.0, 17.0)
+            rotation = Rotation(0.0)
+            position = Position(
+                    x = WORLD_BOUNDS.width / 2,
+                    y = 11.0 + size.height / 2)
         }
     }
 
-    override fun execute(deltaTime: Double) {
+    override fun render() {
         val health = player.health
         var percentage = 0.0
         if (health.value > 0)
