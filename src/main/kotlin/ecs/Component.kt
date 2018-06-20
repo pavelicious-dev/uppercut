@@ -1,5 +1,13 @@
 package ecs
 
+import kotlin.reflect.KClass
+
+
+@Target(AnnotationTarget.CLASS)
+@Repeatable
+annotation class Requires(val component: KClass<out Component>)
+
+
 interface Component {
 
     companion object {
@@ -11,24 +19,30 @@ interface Component {
     }
 }
 
+
 interface ComponentArguments : Event.Arguments
+
 
 data class ComponentAdded(
         val entity: Entity,
         val component: Component) : ComponentArguments
 
+
 data class ComponentsAdded(
         val entity: Entity,
         val components: List<Component> ) : ComponentArguments
+
 
 data class ComponentRemoved(
         val entity: Entity,
         val component: Component) : ComponentArguments
 
+
 data class ComponentReplaced(
         val entity: Entity,
         val old: Component,
         val new: Component) : ComponentArguments
+
 
 data class ComponentsReplaced(
         val entity: Entity,

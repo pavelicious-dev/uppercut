@@ -46,7 +46,21 @@ class Entity internal constructor(private val index: Int) {
         components[index] = component
         componentBits[index] = true
 
+        addRequiredComponents(component)
         return existing
+    }
+
+
+    /**
+     * Evaluates the dependencies for the given [component] and adds those components as well
+     */
+    private fun addRequiredComponents(component: Component) {
+        component::class.annotations
+                .filter { it is Requires }
+                .forEach {
+                    val require = (it as Requires).component
+                    add(require.createInstance())
+                }
     }
 
 
