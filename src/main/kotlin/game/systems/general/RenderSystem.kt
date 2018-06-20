@@ -1,9 +1,9 @@
 package game.systems.general
 
 import ecs.Entity
-import ecs.ExecuteSystem
 import ecs.Pool
-import ecs.ReactiveSystem
+import ecs.systems.EntityObserver
+import ecs.systems.ExecuteSystem
 import game.components.Position
 import game.components.Rotation
 import game.components.Size
@@ -17,7 +17,7 @@ import javafx.scene.image.Image
 import javafx.scene.layout.StackPane
 import javafx.scene.paint.Color
 
-class RenderSystem(screen: StackPane, val bounds: Bounds) : ExecuteSystem, ReactiveSystem {
+class RenderSystem(screen: StackPane, val bounds: Bounds) : ExecuteSystem(), EntityObserver {
     private val cachedImages: HashMap<String, Image> = hashMapOf()
     private val layers: Array<Canvas> = Array(5, { Canvas(bounds.width, bounds.height) })
 

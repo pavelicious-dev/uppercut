@@ -1,12 +1,16 @@
 package game.systems.shooting
 
-import ecs.*
+import ecs.Component
+import ecs.ComponentAdded
+import ecs.Event
+import ecs.EventFilter
+import ecs.systems.EventSystem
 import game.components.Cooldown
 import game.components.CooldownFinished
 import java.util.*
 import kotlin.concurrent.schedule
 
-object HandleCooldowns : EventSystem<ComponentAdded> {
+object HandleCooldowns : EventSystem<ComponentAdded>() {
     override val event: Event<ComponentAdded>
         get() = Component.onComponentAdded
 

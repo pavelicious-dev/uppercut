@@ -1,30 +1,34 @@
 package game.systems.general
 
-import ecs.*
-import game.components.*
+import ecs.Entity
+import ecs.Pool
+import ecs.systems.EntityObserver
+import ecs.systems.ExecuteSystem
+import game.components.Collider
+import game.components.Collision
 import generated.collider
 
-object CollisionDetection : ReactiveSystem, ExecuteSystem {
+object CollisionDetection : ExecuteSystem(), EntityObserver {
     override val entities: List<Entity>
         get() = Pool.family(Collider::class)
 
     override fun execute(deltaTime: Double) {
         val collisionList = entities
-        for (i in 0 until collisionList.size - 1) {
-            for (j in i + 1 until collisionList.size) {
-                val entity1 = collisionList[i]
-                val entity2 = collisionList[j]
-                val collider1 = entity1.collider
-                val collider2 = entity2.collider
+        for (i in 0 until collisionList.size - 1)
+            for (j in i + 1 until collisionList.size)
+                checkForCollision(collisionList[i], collisionList[j])
+    }
 
-                if (collider1.bounds.intersects(collider2.bounds)) {
-                    Collider.onCollisionEnter.dispatch(Collision(entity1, entity2))
-                    Collider.onCollisionEnter.dispatch(Collision(entity2, entity1))
-                } else {
-                    Collider.onCollisionExit.dispatch(Collision(entity1, entity2))
-                    Collider.onCollisionExit.dispatch(Collision(entity2, entity1))
-                }
-            }
+    fun checkForCollision(entity1: Entity, entity2: Entity) {
+        val collider1 = entity1.collider
+        val collider2 = entity2.collider
+
+        if (collider1.bounds.intersects(collider2.bounds)) {
+            Collider.onCollisionEnter.dispatch(Collision(entity1, entity2))
+            Collider.onCollisionEnter.dispatch(Collision(entity2, entity1))
+        } else {
+            Collider.onCollisionExit.dispatch(Collision(entity1, entity2))
+            Collider.onCollisionExit.dispatch(Collision(entity2, entity1))
         }
     }
 }

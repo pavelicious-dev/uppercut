@@ -2,13 +2,13 @@ package game.systems.destruction
 
 import ecs.Event
 import ecs.EventFilter
-import ecs.EventSystem
 import ecs.destroy
+import ecs.systems.EventSystem
 import game.components.Death
 import game.components.Health
 import generated.isEnemy
 
-object DestroyDeadEnemies : EventSystem<Death> {
+object DestroyDeadEnemies : EventSystem<Death>() {
     override val event: Event<Death>
         get() = Health.onDeath
 

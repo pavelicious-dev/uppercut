@@ -1,17 +1,19 @@
 package game.systems.player
 
-import ecs.*
+import ecs.EventListener
+import ecs.Initializer
+import ecs.Systems
+import ecs.systems.ExecuteSystem
 import game.PLAYER_ENTITY
 import game.components.*
 import game.components.Target
-import game.prefabs.PlayerShip
 import game.systems.general.Input
 import game.util.angleBetween
 import generated.*
 import javafx.geometry.Bounds
 import javafx.scene.input.KeyCode
 
-class ControlSystem(private val bounds: Bounds) : InitializeSystem, ExecuteSystem {
+class ControlSystem(private val bounds: Bounds) : ExecuteSystem(), Initializer {
 
     private val player = PLAYER_ENTITY
 
@@ -37,7 +39,7 @@ class ControlSystem(private val bounds: Bounds) : InitializeSystem, ExecuteSyste
 
         Input.onKeyPressed += EventListener(
                 filter = {args -> args.key == KeyCode.SPACE}) {
-            Systems.stop = !Systems.stop
+            Systems.stopAllSystems = !Systems.stopAllSystems
         }
     }
 

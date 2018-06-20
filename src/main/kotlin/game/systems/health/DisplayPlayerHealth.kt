@@ -1,17 +1,17 @@
 package game.systems.health
 
 import ecs.Entity
-import ecs.ExecuteSystem
-import ecs.InitializeSystem
+import ecs.Initializer
 import ecs.Pool
-import game.components.Player
+import ecs.systems.ExecuteSystem
+import game.PLAYER_ENTITY
 import game.components.Position
 import game.components.Size
 import game.components.Sprite
 import generated.*
 
-object DisplayPlayerHealth : InitializeSystem, ExecuteSystem {
-    private val player by lazy { Pool.family(Player::class).single() }
+object DisplayPlayerHealth : ExecuteSystem(), Initializer {
+    private val player = PLAYER_ENTITY
 
     lateinit var outLine: Entity
     lateinit var fill: Entity

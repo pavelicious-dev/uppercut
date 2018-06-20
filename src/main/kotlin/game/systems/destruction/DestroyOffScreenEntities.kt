@@ -1,9 +1,10 @@
 package game.systems.destruction
 
 import ecs.*
+import ecs.systems.EventSystem
 import game.components.ToKill
 
-object DestroyOffScreenEntities : EventSystem<ComponentAdded> {
+object DestroyOffScreenEntities : EventSystem<ComponentAdded>() {
     override val event: Event<ComponentAdded>
         get() = Component.onComponentAdded
 

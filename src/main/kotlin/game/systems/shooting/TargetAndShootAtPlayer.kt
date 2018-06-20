@@ -1,14 +1,20 @@
 package game.systems.shooting
 
-import ecs.*
+import ecs.Entity
+import ecs.Pool
+import ecs.systems.EntitySystem
 import game.PLAYER_ENTITY
-import game.components.*
+import game.components.Shooter
+import game.components.ShotFired
 import game.components.Target
 import game.families.ShootingEnemy
 import game.util.angleBetween
-import generated.*
+import generated.hasCooldown
+import generated.position
+import generated.rotation
+import generated.target
 
-object TargetAndShootAtPlayer : IterateSystem {
+object TargetAndShootAtPlayer : EntitySystem() {
     override val entities: List<Entity>
         get() = Pool.family(ShootingEnemy)
 

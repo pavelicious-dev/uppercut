@@ -1,7 +1,8 @@
 package game.systems.general
 
 import ecs.Event
-import ecs.InitializeSystem
+import ecs.Initializer
+import ecs.System
 import game.components.Position
 import javafx.event.EventHandler
 import javafx.scene.ImageCursor
@@ -13,7 +14,7 @@ object MouseClicked : Event.Arguments
 
 data class KeyArguments(val key: KeyCode) : Event.Arguments
 
-object Input : InitializeSystem {
+object Input : System, Initializer {
     lateinit var pane: Pane
 
     private val keysPressed = BooleanArray(255)

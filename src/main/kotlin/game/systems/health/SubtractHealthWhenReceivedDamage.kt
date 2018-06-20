@@ -1,10 +1,15 @@
 package game.systems.health
 
-import ecs.*
-import game.components.*
-import generated.*
+import ecs.Event
+import ecs.EventFilter
+import ecs.systems.EventSystem
+import game.components.DamageReceived
+import game.components.Death
+import game.components.Health
+import generated.hasHealth
+import generated.health
 
-object SubtractHealthWhenReceivedDamage : EventSystem<DamageReceived> {
+object SubtractHealthWhenReceivedDamage : EventSystem<DamageReceived>() {
     override val event: Event<DamageReceived>
         get() = Health.onDamageReceived
 

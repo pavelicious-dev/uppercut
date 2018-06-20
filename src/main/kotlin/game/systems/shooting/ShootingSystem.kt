@@ -1,13 +1,14 @@
 package game.systems.shooting
 
 import ecs.*
+import ecs.systems.EventSystem
 import game.components.*
 import game.prefabs.Bullet
 import game.util.center
 import game.util.normalizedDirection
 import generated.*
 
-object ShootingSystem : EventSystem<ShotFired> {
+object ShootingSystem : EventSystem<ShotFired>() {
     override val event: Event<ShotFired>
         get() = Shooter.onShotFired
 

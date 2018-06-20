@@ -1,8 +1,8 @@
 package game.systems.creation
 
 import ecs.Pool
-import ecs.TimedSystem
 import ecs.fromPrefab
+import ecs.systems.TimedSystem
 import game.components.Position
 import game.components.Velocity
 import game.prefabs.EnemyShip
@@ -11,7 +11,9 @@ import generated.position
 import generated.velocity
 import javafx.geometry.Bounds
 
-class SpawnEnemies(private val bounds: Bounds) : TimedSystem(3000L) {
+class SpawnEnemies(private val bounds: Bounds) : TimedSystem() {
+    override val period: Long
+        get() = 3000L
 
     override fun tick() {
         val enemy = Pool.entity fromPrefab EnemyShip

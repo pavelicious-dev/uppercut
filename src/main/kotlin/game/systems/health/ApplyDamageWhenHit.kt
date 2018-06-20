@@ -1,10 +1,16 @@
 package game.systems.health
 
-import ecs.*
-import game.components.*
+import ecs.Event
+import ecs.EventFilter
+import ecs.destroy
+import ecs.systems.EventSystem
+import game.components.Collider
+import game.components.Collision
+import game.components.DamageReceived
+import game.components.Health
 import generated.*
 
-object ApplyDamageWhenHit : EventSystem<Collision> {
+object ApplyDamageWhenHit : EventSystem<Collision>() {
     override val event: Event<Collision>
         get() = Collider.onCollisionEnter
 
