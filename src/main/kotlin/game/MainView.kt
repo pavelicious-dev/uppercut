@@ -13,22 +13,21 @@ import game.systems.general.Input
 import game.systems.general.MovementSystem
 import game.systems.general.RenderEntities
 import game.systems.health.ApplyDamageWhenHit
-import game.systems.health.DisplayPlayerHealth
 import game.systems.health.SubtractHealthWhenReceivedDamage
 import game.systems.player.ControlSystem
 import game.systems.shooting.HandleCooldowns
 import game.systems.shooting.ShootingSystem
 import game.systems.shooting.TargetAndShootAtPlayer
+import game.userinterface.PlayerHealth
 import game.util.Settings
 import game.util.Time
 import javafx.application.Application
 import javafx.event.EventHandler
-import javafx.geometry.BoundingBox
-import javafx.geometry.Bounds
+import javafx.geometry.Insets
 import javafx.scene.control.CheckBox
 import javafx.scene.control.Label
-import javafx.scene.layout.Pane
-import javafx.scene.layout.StackPane
+import javafx.scene.layout.*
+import javafx.scene.shape.Rectangle
 import tornadofx.*
 import java.lang.System.currentTimeMillis
 import kotlin.concurrent.timer
@@ -36,7 +35,7 @@ import kotlin.concurrent.timer
 const val APP_VERSION = 0.1
 
 val PLAYER_ENTITY: Entity = Pool.entity fromPrefab PlayerShip
-val WORLD_BOUNDS: Bounds = BoundingBox(0.0, 0.0, 800.0, 600.0)
+val WORLD_BOUNDS: Rectangle = Rectangle(0.0, 0.0, 800.0, 600.0)
 
 
 class UppercutApp : App() {
@@ -44,13 +43,17 @@ class UppercutApp : App() {
 }
 
 class MainView : View("Project Uppercut v$APP_VERSION") {
-    lateinit var screen: StackPane
+    lateinit var screen: Region
+    lateinit var world: Region
+
     lateinit var fpsText: Label
     lateinit var entityText: Label
     lateinit var systemsWindow: Pane
 
+    val playerHealth: PlayerHealth by inject()
+
     override val root = borderpane {
-        prefWidth = WORLD_BOUNDS.width
+        prefWidth = WORLD_BOUNDS.width + 150.0
         prefHeight = WORLD_BOUNDS.height + 20.0
         top = hbox {
             fpsText = label()
@@ -61,7 +64,18 @@ class MainView : View("Project Uppercut v$APP_VERSION") {
                 isFocusTraversable = false
             }
         }
-        screen = StackPane()
+
+        val ui = borderpane {
+            padding = Insets(10.0)
+            top = playerHealth.root
+        }
+
+        world = Region()
+        screen = StackPane(world, ui)
+        with(screen) {
+            prefWidth = WORLD_BOUNDS.width
+            prefHeight = WORLD_BOUNDS.height
+        }
         center = screen
 
         systemsWindow = vbox {
@@ -80,11 +94,11 @@ class MainView : View("Project Uppercut v$APP_VERSION") {
     }
 
     private fun initializeSystems() {
-        Input.pane = screen
+        Input.region = screen
+        Systems += RenderEntities(world)
         Systems += Input
         Systems += MovementSystem
         Systems += ControlSystem
-        Systems += RenderEntities(screen)
         Systems += DestroyOffScreenEntities
         Systems += DestroyDeadEnemies
         Systems += ApplyDamageWhenHit
@@ -94,7 +108,6 @@ class MainView : View("Project Uppercut v$APP_VERSION") {
         Systems += ShootingSystem
         Systems += HandleCooldowns
         Systems += CollisionDetection
-        Systems += DisplayPlayerHealth
     }
 
     private fun initializeSystemsWindow() {

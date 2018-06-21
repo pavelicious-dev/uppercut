@@ -8,14 +8,14 @@ import javafx.event.EventHandler
 import javafx.scene.ImageCursor
 import javafx.scene.image.Image
 import javafx.scene.input.KeyCode
-import javafx.scene.layout.Pane
+import javafx.scene.layout.Region
 
 object MouseClicked : Event.Arguments
 
 data class KeyArguments(val key: KeyCode) : Event.Arguments
 
 object Input : System, Initializer {
-    lateinit var pane: Pane
+    lateinit var region: Region
 
     private val keysPressed = BooleanArray(255)
     private var mousePos = Position()
@@ -44,14 +44,14 @@ object Input : System, Initializer {
         }
 
     override fun initialize() {
-        pane.cursor = ImageCursor(Image("crosshair.png"), 24.0, 23.0)
-        pane.onMouseMoved = EventHandler { mousePos = Position(it.x, it.y) }
-        pane.onMouseClicked = EventHandler { onMouseClicked.dispatch(MouseClicked) }
-        pane.onKeyPressed = EventHandler {
+        region.cursor = ImageCursor(Image("crosshair.png"), 24.0, 23.0)
+        region.onMouseMoved = EventHandler { mousePos = Position(it.x, it.y) }
+        region.onMouseClicked = EventHandler { onMouseClicked.dispatch(MouseClicked) }
+        region.onKeyPressed = EventHandler {
             keysPressed[it.code.ordinal] = true
             onKeyPressed.dispatch(KeyArguments(it.code))
         }
-        pane.onKeyReleased = EventHandler {
+        region.onKeyReleased = EventHandler {
             keysPressed[it.code.ordinal] = false
             onKeyReleased.dispatch(KeyArguments(it.code))
         }

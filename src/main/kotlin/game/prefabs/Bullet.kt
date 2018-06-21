@@ -17,8 +17,6 @@ object Bullet : Prefab {
     override val initComponents: List<Component>
         get() = listOf(
                 Projectile(),
-                Size(4.5, 18.5),
-                Sprite("laser-blue.png"),
                 Speed(200.0)
         )
 }

@@ -7,6 +7,7 @@ package generated
 import ecs.Component
 import ecs.Entity
 import game.components.Collider
+import game.components.Collision
 import game.components.Cooldown
 import game.components.Damagable
 import game.components.Damage
@@ -28,25 +29,26 @@ import kotlin.reflect.KClass
 
 
 /* Exact Component Number and indexed Types */
-const val MAX_COMPONENTS = 17
+const val MAX_COMPONENTS = 18
 val COMPONENT_TYPES: HashMap<KClass<out Component>, Int> = hashMapOf(
 	Collider::class to 0,
-	Cooldown::class to 1,
-	Damagable::class to 2,
-	Damage::class to 3,
-	Enemy::class to 4,
-	Health::class to 5,
-	Player::class to 6,
-	Position::class to 7,
-	Projectile::class to 8,
-	Rotation::class to 9,
-	Shooter::class to 10,
-	Size::class to 11,
-	Speed::class to 12,
-	Sprite::class to 13,
-	Target::class to 14,
-	ToKill::class to 15,
-	Velocity::class to 16
+	Collision::class to 1,
+	Cooldown::class to 2,
+	Damagable::class to 3,
+	Damage::class to 4,
+	Enemy::class to 5,
+	Health::class to 6,
+	Player::class to 7,
+	Position::class to 8,
+	Projectile::class to 9,
+	Rotation::class to 10,
+	Shooter::class to 11,
+	Size::class to 12,
+	Speed::class to 13,
+	Sprite::class to 14,
+	Target::class to 15,
+	ToKill::class to 16,
+	Velocity::class to 17
 )
 
 val KClass<out Component>.index
@@ -60,6 +62,13 @@ val Entity.hasCollider: Boolean
     get() = has<Collider>()
 var Entity.collider: Collider
     get() = get<Collider>()
+    set(value) = add(value)
+
+fun Entity.addCollision(init: Collision.() -> Unit) = add<Collision>(init)
+val Entity.hasCollision: Boolean
+    get() = has<Collision>()
+var Entity.collision: Collision
+    get() = get<Collision>()
     set(value) = add(value)
 
 fun Entity.addCooldown(init: Cooldown.() -> Unit) = add<Cooldown>(init)

@@ -6,7 +6,11 @@ import ecs.systems.EntityObserver
 import ecs.systems.ExecuteSystem
 import game.components.Collider
 import game.components.Collision
+import game.components.CollisionArguments
+import game.util.collidesWith
 import generated.collider
+import generated.collision
+import generated.hasCollision
 
 object CollisionDetection : ExecuteSystem(), EntityObserver {
     override val entities: List<Entity>
@@ -19,16 +23,31 @@ object CollisionDetection : ExecuteSystem(), EntityObserver {
                 checkForCollision(collisionList[i], collisionList[j])
     }
 
-    fun checkForCollision(entity1: Entity, entity2: Entity) {
-        val collider1 = entity1.collider
-        val collider2 = entity2.collider
+    private fun checkForCollision(entity: Entity, other: Entity) {
+        val collider1 = entity.collider
+        val collider2 = other.collider
 
-        if (collider1.bounds.intersects(collider2.bounds)) {
-            Collider.onCollisionEnter.dispatch(Collision(entity1, entity2))
-            Collider.onCollisionEnter.dispatch(Collision(entity2, entity1))
+        if (collider1.bounds.collidesWith(collider2.bounds)) {
+            triggerEnterOrStay(entity, other)
+            triggerEnterOrStay(other, entity)
         } else {
-            Collider.onCollisionExit.dispatch(Collision(entity1, entity2))
-            Collider.onCollisionExit.dispatch(Collision(entity2, entity1))
+            triggerExitAndRemoveCollision(entity, other)
+            triggerExitAndRemoveCollision(other, entity)
         }
+    }
+
+    private fun triggerEnterOrStay(entity: Entity, other: Entity) {
+        val args = CollisionArguments(entity, other)
+        if (entity.hasCollision) {
+            Collision.onCollisionStay.dispatch(args)
+        } else {
+            entity.collision = Collision(with = other)
+            Collision.onCollisionEnter.dispatch(args)
+        }
+    }
+
+    private fun triggerExitAndRemoveCollision(entity: Entity, other: Entity) {
+        Collision.onCollisionExit.dispatch(CollisionArguments(entity, other))
+        entity.remove<Collision>()
     }
 }

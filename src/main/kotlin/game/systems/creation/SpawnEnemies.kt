@@ -19,8 +19,8 @@ object SpawnEnemies : TimedSystem() {
         val enemy = Pool.entity fromPrefab EnemyShip
         with(enemy) {
             position = Position(
-                    x = Random.range(WORLD_BOUNDS.minX, WORLD_BOUNDS.maxX),
-                    y = Random.range(WORLD_BOUNDS.minY, WORLD_BOUNDS.maxY))
+                    x = Random.range(WORLD_BOUNDS.x, WORLD_BOUNDS.width),
+                    y = Random.range(WORLD_BOUNDS.y, WORLD_BOUNDS.height))
 
             velocity = Velocity(
                     horizontal = Random.range(-50.0, 50.0),

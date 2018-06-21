@@ -25,7 +25,11 @@ object ShootingSystem : EventSystem<ShotFired>() {
     private fun spawnProjectile(entity: Entity) {
         val bullet = Pool.entity fromPrefab Bullet
         with(bullet) {
+            // TODO(refactor into prefab somehow)
             sprite = Sprite(fileName = if (entity.isPlayer) "laser-blue.png" else "laser-red.png")
+            size = if (entity.isPlayer) Size(4.5, 18.5) else Size(6.5, 18.5)
+            speed = Speed(unitsPerSecond = if (entity.isPlayer) 250.0 else 150.0)
+
             position = entity.position
             rotation = entity.rotation.copy()
             damage = entity.damage.copy()

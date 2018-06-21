@@ -7,6 +7,7 @@ import game.WORLD_BOUNDS
 import game.components.Collider
 import game.components.Position
 import game.families.Moveable
+import game.util.collidesWith
 import generated.*
 
 object MovementSystem : EntitySystem() {
@@ -30,7 +31,7 @@ object MovementSystem : EntitySystem() {
                 position = entity.position.copy(),
                 size = entity.size.copy())
 
-        if (!WORLD_BOUNDS.intersects(entity.collider.bounds))
+        if (!entity.collider.bounds.collidesWith(WORLD_BOUNDS))
             entity.isToKill = true
     }
 }

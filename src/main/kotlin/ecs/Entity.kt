@@ -58,8 +58,9 @@ class Entity internal constructor(private val index: Int) {
         component::class.annotations
                 .filter { it is Requires }
                 .forEach {
-                    val require = (it as Requires).component
-                    add(require.createInstance())
+                    val required = (it as Requires).component
+                    if (!hasComponent(required))
+                        add(required.createInstance())
                 }
     }
 

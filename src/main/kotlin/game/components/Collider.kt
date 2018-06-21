@@ -1,24 +1,21 @@
 package game.components
 
 import ecs.Component
-import ecs.Entity
-import ecs.Event
-import javafx.geometry.BoundingBox
-import javafx.geometry.Bounds
+import javafx.scene.shape.Rectangle
 
 data class Collider(val position: Position = Position(),
                     val size: Size = Size(),
-                    var bounds: Bounds = BoundingBox(
-                            position.x - size.width / 2,
-                            position.y - size.height / 2,
-                            size.width, size.height)) : Component {
+                    val rotation: Rotation = Rotation()) : Component {
 
-    companion object {
-        val onCollisionEnter: Event<Collision> = Event()
-        val onCollisionExit: Event<Collision> = Event()
-    }
+    val bounds: Rectangle
+        get() {
+            val rect = Rectangle(
+                    position.x - size.width / 2,
+                    position.y - size.height / 2,
+                    size.width,
+                    size.height)
+
+            rect.rotate = rotation.degrees
+            return rect
+        }
 }
-
-
-data class Collision(val source: Entity, val other: Entity) : Event.Arguments
-

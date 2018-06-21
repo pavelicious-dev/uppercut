@@ -3,6 +3,9 @@ package game.util
 import game.components.Position
 import game.components.Size
 import javafx.geometry.Point2D
+import javafx.scene.image.Image
+import javafx.scene.shape.Path
+import javafx.scene.shape.Shape
 import kotlin.math.atan2
 
 fun angleBetween(from: Position, to: Position): Double {
@@ -24,4 +27,19 @@ fun normalizedDirection(from: Position, to: Position): Point2D {
 
 fun center(pos: Position, size: Size): Position {
     return Position(pos.x + size.width / 2, pos.y + size.height / 2)
+}
+
+
+fun Shape.collidesWith(other: Shape): Boolean {
+    val path = Shape.intersect(this, other) as Path
+    return path.elements.size > 0
+}
+
+
+private val cachedImages: HashMap<String, Image> = hashMapOf()
+
+fun loadImage(fileName: String, size: Size): Image {
+    return cachedImages.getOrPut(fileName, {
+        Image(fileName, size.width, size.height, true, true)
+    })
 }

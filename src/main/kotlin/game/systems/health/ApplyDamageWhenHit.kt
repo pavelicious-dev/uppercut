@@ -4,17 +4,14 @@ import ecs.Event
 import ecs.EventFilter
 import ecs.destroy
 import ecs.systems.EventSystem
-import game.components.Collider
-import game.components.Collision
-import game.components.DamageReceived
-import game.components.Health
+import game.components.*
 import generated.*
 
-object ApplyDamageWhenHit : EventSystem<Collision>() {
-    override val event: Event<Collision>
-        get() = Collider.onCollisionEnter
+object ApplyDamageWhenHit : EventSystem<CollisionArguments>() {
+    override val event: Event<CollisionArguments>
+        get() = Collision.onCollisionEnter
 
-    override val filter: EventFilter<Collision>
+    override val filter: EventFilter<CollisionArguments>
         get() = { args ->
             val damagable = args.source.isDamagable && args.other.isProjectile
             val enemies = args.source.isEnemy && args.other.isEnemy
@@ -23,7 +20,7 @@ object ApplyDamageWhenHit : EventSystem<Collision>() {
             damagable && !enemies && !friends
         }
 
-    override fun handle(args: Collision) {
+    override fun handle(args: CollisionArguments) {
         Health.onDamageReceived.dispatch(DamageReceived(args.source, args.other.damage.value))
         args.other.destroy()
     }
