@@ -131,15 +131,16 @@ infix fun Entity.ofFamily(family: Family): Entity {
     return this
 }
 
-infix fun Entity.fromPrefab(prefab: Prefab): Entity {
-    add(prefab.initComponents)
+infix fun Entity.Companion.fromPrefab(prefab: Prefab): Entity {
+    val entity = Pool.entity
+    entity.add(prefab.initComponents)
 
     prefab.baseFamily?.let {
-        add(it.componentSet
-                .filter { !hasComponent(it) }
+        entity.add(it.componentSet
+                .filter { !entity.hasComponent(it) }
                 .map { it.createInstance() })
     }
-    return this
+    return entity
 }
 
 fun Entity.destroy() = Pool.destroy(this)

@@ -1,17 +1,15 @@
 package ecs
 
-import kotlinx.coroutines.experimental.launch
-
 class Event<A : Event.Arguments> {
-    private val listeners: MutableSet<EventListener<in A>> = mutableSetOf()
+    private val listeners: MutableSet<EventListener<A>> = mutableSetOf()
 
     @Synchronized
-    operator fun plusAssign(listener: EventListener<in A>) {
+    operator fun plusAssign(listener: EventListener<A>) {
         listeners.add(listener)
     }
 
     @Synchronized
-    operator fun minusAssign(listener: EventListener<in A>) {
+    operator fun minusAssign(listener: EventListener<A>) {
         listeners.remove(listener)
     }
 
@@ -29,5 +27,7 @@ typealias EventHandler<A> = (A) -> Unit
 
 typealias EventFilter<A> = (A) -> Boolean
 
-data class EventListener<A>(var filter: EventFilter<A> = { true },
-                            var handler: EventHandler<A> = {  })
+
+data class EventListener<A : Event.Arguments>(
+        var filter: EventFilter<A> = { true },
+        var handler: EventHandler<A> = {  })

@@ -1,10 +1,12 @@
 package game.systems.shooting
 
-import ecs.*
+import ecs.Entity
+import ecs.Event
+import ecs.EventFilter
+import ecs.fromPrefab
 import ecs.systems.EventSystem
 import game.components.*
 import game.prefabs.Bullet
-import game.util.center
 import game.util.normalizedDirection
 import generated.*
 
@@ -23,7 +25,7 @@ object ShootingSystem : EventSystem<ShotFired>() {
     }
 
     private fun spawnProjectile(entity: Entity) {
-        val bullet = Pool.entity fromPrefab Bullet
+        val bullet = Entity fromPrefab Bullet
         with(bullet) {
             // TODO(refactor into prefab somehow)
             sprite = Sprite(fileName = if (entity.isPlayer) "laser-blue.png" else "laser-red.png")
