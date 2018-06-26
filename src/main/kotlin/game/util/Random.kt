@@ -19,4 +19,9 @@ object Random {
     }
 
     val bool: Boolean = rng.nextBoolean()
+
+    fun <T> element(list: List<T>): T {
+        val index = rng.nextInt(list.size)
+        return list[index]
+    }
 }

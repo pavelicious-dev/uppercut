@@ -21,7 +21,6 @@ import game.systems.shooting.TargetAndShootAtPlayer
 import game.userinterface.PlayerHealth
 import game.util.Settings
 import game.util.Time
-import game.util.loadResource
 import javafx.application.Application
 import javafx.event.EventHandler
 import javafx.geometry.Insets

@@ -1,5 +1,7 @@
 package game.world
 
+import game.util.Vector2
+
 class Grid<T : Any>(val cols: Int, val rows: Int) {
 
     val cells: Array<Cell<T>> = Array(cols * rows, { index ->
@@ -9,9 +11,9 @@ class Grid<T : Any>(val cols: Int, val rows: Int) {
     init {
         for (cell in cells) {
             cell.neighbors = Cell.NEIGHBOR_SHIFT.asSequence()
-                    .map { Pair(cell.x + it.first, cell.y + it.second) }
-                    .filter { it.first in 0 until cols && it.second in 0 until rows }
-                    .map { this@Grid[it.first, it.second] }
+                    .map { it + Vector2(cell.x, cell.y) }
+                    .filter { it.x in 0 until cols && it.y in 0 until rows }
+                    .map { this@Grid[it.x, it.y] }
                     .toSet()
         }
     }
@@ -23,4 +25,9 @@ class Grid<T : Any>(val cols: Int, val rows: Int) {
     operator fun set(x: Int, y: Int, data: T) {
         cells[y * rows + x].data = data
     }
+
+    val firstCol = cells.filter { it.x == 0 }
+    val lastCol = cells.filter { it.x == cols - 1 }
+    val firstRow = cells.filter { it.y == 0 }
+    val lastRow = cells.filter { it.y == rows - 1 }
 }
