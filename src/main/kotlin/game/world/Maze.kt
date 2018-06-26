@@ -4,29 +4,40 @@ import game.util.Random
 import game.util.Vector2
 import java.util.*
 
-class Maze(width: Int, height: Int) {
+class Maze(val width: Int, val height: Int) {
     val grid: Grid<Tile> = Grid(width, height)
+    lateinit var startCell: Cell<Tile>
+
     private val stack: Stack<Cell<Tile>> = Stack()
-    private var startCell: Cell<Tile>
-    private var currentCell: Cell<Tile>
+    private lateinit var currentCell: Cell<Tile>
+
+    val deadEnds: List<Cell<Tile>> by lazy {
+        grid.cells.filter { it.data.walls.filter { it.value }.size == 3 }
+    }
 
     init {
         for (cell in grid.cells)
             cell.data = Tile()
+    }
 
-        startCell = Random.element(grid.firstRow)
+    fun generate() {
+        startCell = Random.element(grid.cells.asList())
         currentCell = startCell
+
         do {
+            currentCell.data.isVisited = true
             val unvisitedNeighbors = currentCell.neighbors.filter { !it.data.isVisited }
-            currentCell = if (unvisitedNeighbors.isNotEmpty()) {
+            if (unvisitedNeighbors.isNotEmpty()) {
                 stack.push(currentCell)
 
                 val randomNeighbor = Random.element(unvisitedNeighbors)
+                randomNeighbor.data.isVisited = true
+
                 removeWallsBetween(currentCell, randomNeighbor)
 
-                randomNeighbor
+                currentCell = randomNeighbor
             } else {
-                stack.pop()
+                currentCell = stack.pop()
             }
         } while (currentCell != startCell)
     }
@@ -35,32 +46,15 @@ class Maze(width: Int, height: Int) {
         val tile = cell.data
         val other = neighbor.data
 
-        val neighborDirection = Vector2(
-                x = neighbor.x - cell.x,
-                y = neighbor.y - cell.y
-        )
-
+        val neighborDirection = Vector2(neighbor.x - cell.x, neighbor.y - cell.y)
         when (neighborDirection) {
-            Vector2.UP -> {
-                tile.walls.set(Vector2.UP, false)
-                other.walls.set(Vector2.DOWN, false)
-            }
-            Vector2.RIGHT -> {
-                tile.walls.set(Vector2.RIGHT, false)
-                other.walls.set(Vector2.LEFT, false)
-            }
-            Vector2.DOWN -> {
-                tile.walls.set(Vector2.DOWN, false)
-                other.walls.set(Vector2.UP, false)
-            }
-            Vector2.LEFT -> {
-                tile.walls.set(Vector2.LEFT, false)
-                other.walls.set(Vector2.RIGHT, false)
-            }
+            Vector2.UP -> { tile.walls.set(Vector2.UP, false); other.walls.set(Vector2.DOWN, false) }
+            Vector2.RIGHT -> { tile.walls.set(Vector2.RIGHT, false); other.walls.set(Vector2.LEFT, false) }
+            Vector2.DOWN -> { tile.walls.set(Vector2.DOWN, false); other.walls.set(Vector2.UP, false) }
+            Vector2.LEFT -> { tile.walls.set(Vector2.LEFT, false); other.walls.set(Vector2.RIGHT, false) }
         }
-        tile.isVisited = true
-        other.isVisited = true
     }
+
 
     class Tile {
         val walls: MutableMap<Vector2, Boolean> = mutableMapOf(
