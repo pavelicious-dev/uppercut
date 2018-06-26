@@ -2,6 +2,8 @@ package game.util
 
 import game.components.Position
 import game.components.Size
+import game.level.Cell
+import game.level.Level
 import javafx.geometry.Point2D
 import javafx.scene.image.Image
 import javafx.scene.shape.Path
@@ -33,6 +35,18 @@ fun center(pos: Position, size: Size): Position {
 fun Shape.collidesWith(other: Shape): Boolean {
     val path = Shape.intersect(this, other) as Path
     return path.elements.size > 0
+}
+
+
+fun analyzeImage(img: Image): Level {
+    val level = Level(img.width.toInt(), img.height.toInt())
+    for (x in 0 until img.width.toInt()) {
+        for (y in 0 until img.height.toInt()){
+            val color = img.pixelReader.getColor(x, y)
+            level.addCell(Cell.parse(color))
+        }
+    }
+    return level
 }
 
 
