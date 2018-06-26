@@ -1,6 +1,6 @@
 package game.systems.creation
 
-import ecs.Pool
+import ecs.Entity
 import ecs.fromPrefab
 import ecs.systems.TimedSystem
 import game.WORLD_BOUNDS
@@ -16,7 +16,7 @@ object SpawnEnemies : TimedSystem() {
         get() = 3000L
 
     override fun tick() {
-        val enemy = Pool.entity fromPrefab EnemyShip
+        val enemy = Entity fromPrefab EnemyShip
         with(enemy) {
             position = Position(
                     x = Random.range(WORLD_BOUNDS.x, WORLD_BOUNDS.width),

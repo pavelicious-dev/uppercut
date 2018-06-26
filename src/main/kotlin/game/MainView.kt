@@ -26,7 +26,9 @@ import javafx.event.EventHandler
 import javafx.geometry.Insets
 import javafx.scene.control.CheckBox
 import javafx.scene.control.Label
-import javafx.scene.layout.*
+import javafx.scene.layout.Pane
+import javafx.scene.layout.Region
+import javafx.scene.layout.StackPane
 import javafx.scene.shape.Rectangle
 import tornadofx.*
 import java.lang.System.currentTimeMillis
@@ -34,7 +36,7 @@ import kotlin.concurrent.timer
 
 const val APP_VERSION = 0.1
 
-val PLAYER_ENTITY: Entity = Pool.entity fromPrefab PlayerShip
+val PLAYER_ENTITY: Entity = Entity fromPrefab PlayerShip
 val WORLD_BOUNDS: Rectangle = Rectangle(0.0, 0.0, 800.0, 600.0)
 
 

@@ -2,10 +2,10 @@ package game.level
 
 class Level(val width: Int, val height: Int) {
 
-    val cells: ArrayList<Cell> = ArrayList(width * height)
+    val tiles: ArrayList<Tile> = ArrayList(width * height)
 
-    fun addCell(cell: Cell){
-        cells.add(cell)
+    fun addCell(tile: Tile){
+        tiles.add(tile)
     }
 
 }

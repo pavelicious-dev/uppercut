@@ -2,13 +2,18 @@ package game.util
 
 import game.components.Position
 import game.components.Size
-import game.level.Cell
+import game.level.Tile
 import game.level.Level
 import javafx.geometry.Point2D
 import javafx.scene.image.Image
 import javafx.scene.shape.Path
 import javafx.scene.shape.Shape
+import java.net.URL
 import kotlin.math.atan2
+
+
+object Utils
+
 
 fun angleBetween(from: Position, to: Position): Double {
     val distance = Position(to.x - from.x, to.y - from.y)
@@ -41,14 +46,17 @@ fun Shape.collidesWith(other: Shape): Boolean {
 fun analyzeImage(img: Image): Level {
     val level = Level(img.width.toInt(), img.height.toInt())
     for (x in 0 until img.width.toInt()) {
-        for (y in 0 until img.height.toInt()){
+        for (y in 0 until img.height.toInt()) {
             val color = img.pixelReader.getColor(x, y)
-            level.addCell(Cell.parse(color))
+            level.addCell(Tile.parse(color))
         }
     }
     return level
 }
 
+fun loadResource(fileName: String): URL {
+    return Utils::class.java.classLoader.getResource(fileName)
+}
 
 private val cachedImages: HashMap<String, Image> = hashMapOf()
 
