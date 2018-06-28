@@ -1,7 +1,7 @@
 package game
 
 import game.util.Vector2
-import game.world.Maze
+import game.world.maze.Maze
 import javafx.application.Application
 import javafx.geometry.Point2D
 import javafx.scene.canvas.Canvas
@@ -24,12 +24,19 @@ class MazeDisplay : View("Generated Maze") {
         root.add(canvas)
 
 
-        val maze = Maze(80, 80)
+        val maze = Maze(30, 30)
         val time = measureTimeMillis {
-            maze.generate()
+            maze.generateAreals(12)
+            maze.generateAisles()
         }
-        println("Generated a maze of ${maze.width} * ${maze.height} cells in $time ms")
         val deadEnds = maze.deadEnds
+
+        println("Generated a maze of ${maze.width} * ${maze.height} cells in $time ms")
+        println("DeadEnds: ${maze.deadEnds.size}")
+        println("Areals: ${maze.areals.size} {")
+        maze.areals.forEach { println("\t$it") }
+        println("}")
+
 
         val width = canvas.width / maze.width
         val height = canvas.height / maze.height
@@ -38,8 +45,12 @@ class MazeDisplay : View("Generated Maze") {
             val walls = cell.data.walls
             val pos = Point2D(cell.x * width, cell.y * height)
 
-            graphics.fill = if (cell == maze.startCell) Color.LIGHTGREEN else {
-                if (cell in deadEnds) Color.LIGHTPINK else Color.WHITE
+            graphics.fill = when {
+                cell == maze.startCell -> Color.LIGHTGREEN
+                cell.data.belongsToAreal -> Color.LIGHTYELLOW
+                cell.data.flanksAreal -> Color.LIGHTCYAN
+                cell in deadEnds -> Color.LIGHTPINK
+                else -> Color.WHITE
             }
             graphics.fillRect(pos.x, pos.y, pos.x + width, pos.y + height)
 

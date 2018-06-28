@@ -1,3 +1,4 @@
+import game.util.Vector2
 import game.world.Grid
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -29,11 +30,24 @@ internal class Grids {
         grid.cells.forEach { it.data = it.y * 4 + it.x }
 
         val neighborData = grid[0, 2].neighbors
-                .map { it.data }
+                .map { it.value.data }
                 .toSet()
 
         assertEquals(setOf(4, 9, 12), neighborData)
 
         println("neighbor indices: $neighborData")
+    }
+}
+
+internal class Cells {
+    @Test
+    fun `have to right number of neighbors in a given direction`() {
+        val grid = Grid<Int>(4, 4)
+        val cell = grid[3, 2]
+        val leftNeighbors = cell.numberOfNeighborsInDirection(Vector2.LEFT)
+
+        assertEquals(3, leftNeighbors)
+
+        println("cell:(${cell.x},${cell.y}) has $leftNeighbors neighbors to the left")
     }
 }

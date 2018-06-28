@@ -11,10 +11,10 @@ class Grid<T : Any>(val cols: Int, val rows: Int) {
     init {
         for (cell in cells) {
             cell.neighbors = Cell.NEIGHBOR_SHIFT.asSequence()
-                    .map { it + Vector2(cell.x, cell.y) }
-                    .filter { it.x in 0 until cols && it.y in 0 until rows }
-                    .map { this@Grid[it.x, it.y] }
-                    .toSet()
+                    .map { Pair(it, it + Vector2(cell.x, cell.y)) }
+                    .filter { it.second.x in 0 until cols && it.second.y in 0 until rows }
+                    .map { Pair(it.first, this@Grid[it.second.x, it.second.y]) }
+                    .toMap()
         }
     }
 
