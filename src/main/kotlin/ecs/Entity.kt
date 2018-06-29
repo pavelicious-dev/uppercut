@@ -45,6 +45,7 @@ class Entity internal constructor(private val index: Int) {
 
         components[index] = component
         componentBits[index] = true
+        component.owner = this
 
         addRequiredComponents(component)
         return existing

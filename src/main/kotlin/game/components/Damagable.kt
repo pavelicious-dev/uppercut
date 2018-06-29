@@ -4,4 +4,4 @@ import ecs.Component
 import ecs.Requires
 
 @Requires(Health::class)
-class Damagable : Component
+class Damagable : Component()
