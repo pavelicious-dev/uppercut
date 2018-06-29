@@ -6,7 +6,7 @@ import ecs.Event
 
 
 data class Health(val value: Int = 0,
-                  val maxValue: Int = value) : Component {
+                  val maxValue: Int = value) : Component() {
 
     companion object {
         val onDamageReceived: Event<DamageReceived> = Event()

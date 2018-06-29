@@ -4,7 +4,7 @@ import ecs.Component
 import ecs.Entity
 import ecs.Event
 
-data class Collision(val with: Entity) : Component {
+data class Collision(val with: Entity) : Component() {
 
     companion object {
         val onCollisionEnter: Event<CollisionArguments> = Event()

@@ -5,7 +5,7 @@ import javafx.scene.shape.Rectangle
 
 data class Collider(val position: Position = Position(),
                     val size: Size = Size(),
-                    val rotation: Rotation = Rotation()) : Component {
+                    val rotation: Rotation = Rotation()) : Component() {
 
     val bounds: Rectangle
         get() {
