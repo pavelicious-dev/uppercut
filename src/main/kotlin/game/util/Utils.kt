@@ -2,8 +2,8 @@ package game.util
 
 import game.components.Position
 import game.components.Size
-import game.level.Tile
-import game.level.Level
+import game.world.Grid
+import game.world.Room
 import javafx.geometry.Point2D
 import javafx.scene.image.Image
 import javafx.scene.shape.Path
@@ -43,17 +43,6 @@ fun Shape.collidesWith(other: Shape): Boolean {
 }
 
 
-fun analyzeImage(img: Image): Level {
-    val level = Level(img.width.toInt(), img.height.toInt())
-    for (x in 0 until img.width.toInt()) {
-        for (y in 0 until img.height.toInt()) {
-            val color = img.pixelReader.getColor(x, y)
-            level.addCell(Tile.parse(color))
-        }
-    }
-    return level
-}
-
 fun loadResource(fileName: String): URL {
     return Utils::class.java.classLoader.getResource(fileName)
 }
@@ -61,7 +50,7 @@ fun loadResource(fileName: String): URL {
 private val cachedImages: HashMap<String, Image> = hashMapOf()
 
 fun loadImage(fileName: String, size: Size): Image {
-    return cachedImages.getOrPut(fileName, {
+    return cachedImages.getOrPut(fileName) {
         Image(fileName, size.width, size.height, true, true)
-    })
+    }
 }

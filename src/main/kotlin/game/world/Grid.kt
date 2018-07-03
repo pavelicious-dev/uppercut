@@ -4,9 +4,9 @@ import game.util.Vector2
 
 class Grid<T : Any>(val cols: Int, val rows: Int) {
 
-    val cells: Array<Cell<T>> = Array(cols * rows, { index ->
-        Cell<T>(x = index % rows, y = index / rows)
-    })
+    val cells: Array<Cell<T>> = Array(cols * rows) { index ->
+        Cell<T>(x = index / rows, y = index % rows)
+    }
 
     init {
         for (cell in cells) {
@@ -19,11 +19,11 @@ class Grid<T : Any>(val cols: Int, val rows: Int) {
     }
 
     operator fun get(x: Int, y: Int): Cell<T> {
-        return cells[y * rows + x]
+        return cells[y * cols + x]
     }
 
     operator fun set(x: Int, y: Int, data: T) {
-        cells[y * rows + x].data = data
+        cells[y * cols + x].data = data
     }
 
     val firstCol = cells.filter { it.x == 0 }
