@@ -8,7 +8,9 @@ import kotlin.reflect.KClass
 annotation class Requires(val component: KClass<out Component>)
 
 
-interface Component {
+abstract class Component {
+
+    lateinit var owner: Entity
 
     companion object {
         val onComponentAdded: Event<ComponentAdded> = Event()

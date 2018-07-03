@@ -1,0 +1,42 @@
+{
+  "moveable": {
+    "requires": ["position", "velocity", "speed"]
+  },
+
+  "renderable": {
+    "requires": ["sprite", "position", "size", "rotation"]
+  },
+
+  "physicsObject": {
+    "extends": ["moveable"],
+    "requires": ["collider"]
+  },
+
+  "gameObject": {
+    "extends": ["physicsObject", "renderable"]
+  },
+
+  "attacker": {
+    "requires": ["damage"]
+  },
+
+  "shooter": {
+    "extends": ["attacker"],
+    "requires": ["target"]
+  },
+
+  "enemy": {
+    "extends": ["gameObject", "attacker"],
+    "requires": ["health"]
+  },
+
+  "player": {
+    "extends": ["gameObject", "attacker"],
+    "requires": ["health"]
+  },
+
+  "bullet": {
+    "extends": ["gameObject"],
+    "requires": ["damage", "owner"]
+  }
+}

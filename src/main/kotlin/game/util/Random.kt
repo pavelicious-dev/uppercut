@@ -7,7 +7,7 @@ object Random {
     private val rng = Random()
 
     fun range(from: Int = 0, to: Int) : Int {
-        return rng.nextInt() * abs(from - to) + from
+        return rng.nextInt(abs(from - to) + 1) + from
     }
 
     fun range(from: Float = 0f, to: Float) : Float {
