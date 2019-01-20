@@ -4,6 +4,8 @@ import ecs.Entity
 import ecs.Pool
 import ecs.Systems
 import ecs.fromPrefab
+import game.components.DamageReceived
+import game.components.Health
 import game.prefabs.PlayerShip
 import game.systems.creation.SpawnEnemies
 import game.systems.destruction.DestroyDeadEnemies
@@ -19,8 +21,13 @@ import game.systems.shooting.HandleCooldowns
 import game.systems.shooting.ShootingSystem
 import game.systems.shooting.TargetAndShootAtPlayer
 import game.userinterface.PlayerHealth
+import game.util.DisplayButton
 import game.util.Settings
 import game.util.Time
+import generated.health
+import generated.isPlayer
+import generated.isProjectile
+import generated.isToKill
 import javafx.application.Application
 import javafx.event.EventHandler
 import javafx.geometry.Insets
@@ -59,9 +66,9 @@ class MainView : View("Project Uppercut v$APP_VERSION") {
         prefHeight = WORLD_BOUNDS.height + 20.0
         top = hbox {
             fpsText = label()
-            spacer {  }
+            spacer { }
             entityText = label()
-            spacer {  }
+            spacer { }
             checkbox("Draw Bounds", Settings.debugDraw) {
                 isFocusTraversable = false
             }
@@ -121,7 +128,27 @@ class MainView : View("Project Uppercut v$APP_VERSION") {
             }
             return@map box
         }
+
         systemsWindow.children.addAll(boxes)
+
+        val killEntitys = DisplayButton("Kill all entitys", EventHandler {
+            run {
+                for (entity in Pool.entities) {
+                    if (!entity.isPlayer or entity.isProjectile) entity.isToKill = true
+                }
+            }
+        })
+
+        val refillHealth = DisplayButton("Refill health", EventHandler {
+            run {
+                val player = PLAYER_ENTITY
+                val health = player.health
+                Health.onDamageReceived.dispatch(DamageReceived(player, -(health.maxValue - health.value)))
+            }
+        })
+
+        systemsWindow.children.addAll(killEntitys, refillHealth)
+
     }
 
     private fun runGameLoop() {
