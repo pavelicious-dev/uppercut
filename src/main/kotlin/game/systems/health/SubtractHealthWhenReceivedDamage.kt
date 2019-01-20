@@ -20,8 +20,9 @@ object SubtractHealthWhenReceivedDamage : EventSystem<DamageReceived>() {
         val health = args.entity.health
         val newHealth = health.value - args.damage
 
-        args.entity.health = health.copy(value = newHealth)
         if (newHealth <= 0)
             Health.onDeath.dispatch(Death(args.entity))
+        if (newHealth >= 0)
+            args.entity.health = health.copy(value = newHealth)
     }
 }
