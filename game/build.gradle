@@ -1,0 +1,9 @@
+dependencies {
+    implementation "no.tornado:tornadofx:$tornadofx_version"
+    implementation project(':engine')
+}
+
+task buildComponents(type: JavaExec) {
+    classpath = sourceSets.main.runtimeClasspath
+    main = "de.ppproductions.codegen.BuildComponentsTask"
+}

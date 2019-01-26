@@ -1,0 +1,4 @@
+rootProject.name = 'uppercut'
+
+include(':engine')
+include(':game')
