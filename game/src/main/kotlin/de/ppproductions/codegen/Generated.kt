@@ -3,11 +3,9 @@
 
 package de.ppproductions.codegen
 
-import kotlin.collections.ArrayList
-import kotlin.reflect.KClass
-
 import de.ppproductions.ecs.Entity
 import de.ppproductions.ecs.Component
+import de.ppproductions.ecs.EmptyComponent
 
 import de.ppproductions.engine.app.Uppercut
 import de.ppproductions.engine.components.Collider
@@ -36,7 +34,7 @@ val capacity: Int = Settings.MAX_COMPONENTS
 object Generated {
     init {
         Uppercut.world.componentTypes = mapOf(Collider::class to 0, Position::class to 1, Rotation::class to 2, Size::class to 3, Speed::class to 4, Sprite::class to 5, Velocity::class to 6, Cooldown::class to 7, Damagable::class to 8, Damage::class to 9, Enemy::class to 10, Health::class to 11, Player::class to 12, Projectile::class to 13, Shooter::class to 14, Target::class to 15, ToKill::class to 16)
-        Uppercut.world.componentArrays = arrayOf(Array<Component>(capacity) { Collider() }, Array<Component>(capacity) { Position() }, Array<Component>(capacity) { Rotation() }, Array<Component>(capacity) { Size() }, Array<Component>(capacity) { Speed() }, Array<Component>(capacity) { Sprite() }, Array<Component>(capacity) { Velocity() }, Array<Component>(capacity) { Cooldown() }, Array<Component>(capacity) { Damagable() }, Array<Component>(capacity) { Damage() }, Array<Component>(capacity) { Enemy() }, Array<Component>(capacity) { Health() }, Array<Component>(capacity) { Player() }, Array<Component>(capacity) { Projectile() }, Array<Component>(capacity) { Shooter() }, Array<Component>(capacity) { Target() }, Array<Component>(capacity) { ToKill() })
+        Uppercut.world.componentArrays = arrayOf(Array<Component>(capacity) { EmptyComponent }, Array<Component>(capacity) { EmptyComponent }, Array<Component>(capacity) { EmptyComponent }, Array<Component>(capacity) { EmptyComponent }, Array<Component>(capacity) { EmptyComponent }, Array<Component>(capacity) { EmptyComponent }, Array<Component>(capacity) { EmptyComponent }, Array<Component>(capacity) { EmptyComponent }, Array<Component>(capacity) { EmptyComponent }, Array<Component>(capacity) { EmptyComponent }, Array<Component>(capacity) { EmptyComponent }, Array<Component>(capacity) { EmptyComponent }, Array<Component>(capacity) { EmptyComponent }, Array<Component>(capacity) { EmptyComponent }, Array<Component>(capacity) { EmptyComponent }, Array<Component>(capacity) { EmptyComponent }, Array<Component>(capacity) { EmptyComponent })
     }
 }
 

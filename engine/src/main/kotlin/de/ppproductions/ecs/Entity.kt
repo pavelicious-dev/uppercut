@@ -14,6 +14,9 @@ class Entity(val world: World) {
     infix fun add(component: Component) = world.addComponent(this, component)
 
 
+    operator fun Component.unaryPlus() = add(this)
+
+
     inline fun <reified T : Component> add(init: T.() -> Unit) {
         val component = T::class.createInstance()
         component.apply(init)

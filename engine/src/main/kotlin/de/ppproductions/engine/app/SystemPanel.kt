@@ -2,24 +2,34 @@ package de.ppproductions.engine.app
 
 import de.ppproductions.ecs.*
 import de.ppproductions.engine.app.Uppercut.world
+import de.ppproductions.engine.systems.KeyPressed
 import javafx.event.EventHandler
-import javafx.scene.Parent
 import javafx.scene.control.CheckBox
 import javafx.scene.control.TitledPane
-import javafx.scene.layout.Pane
+import javafx.scene.input.KeyCode
+import javafx.scene.layout.Region
 import javafx.scene.layout.VBox
-import javafx.scene.text.Text
 import tornadofx.*
 
 
-// TODO(refactor into RenderSystem)
-class SystemsWindow : View() {
-    private val executer = TitledPane().also { it.text = "Execute Systems" }
-    private val renderer = TitledPane().also { it.text = "Render Systems" }
+class SystemPanel : Region() {
+    private val executer = TitledPane().also {
+        it.isFocusTraversable = false
+        it.text = "Execute Systems"
+    }
+    private val renderer = TitledPane().also {
+        it.isFocusTraversable = false
+        it.text = "Render Systems"
+    }
 
-    override val root = VBox(executer, renderer)
+    private var isShowing: Boolean = true
 
     init {
+        vbox {
+            add(executer)
+            add(renderer)
+        }
+
         world.events[SystemAdded::class] += EventListener {
             val system = it.system
             when (system) {
@@ -27,12 +37,18 @@ class SystemsWindow : View() {
                 is Renderer -> renderer.addChildIfPossible(system.toView())
             }
         }
+
+        world.events[KeyPressed::class] += EventListener({ it.key == KeyCode.DEAD_CIRCUMFLEX }) {
+            if (isShowing) hide() else show()
+            isShowing = !isShowing
+        }
     }
 
     private fun System.toView(): CheckBox {
         return CheckBox().also {
-            it.text = this::class.simpleName?.removeSuffix("System")
+            it.text = this::class.simpleName
             it.isSelected = isActive
+            it.isFocusTraversable = false
             it.onAction = EventHandler { event ->
                 isActive = it.isSelected
             }

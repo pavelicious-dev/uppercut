@@ -34,7 +34,7 @@ fun main() {
             .mapIndexed { index, component -> "${component.simpleName}::class to $index" }
             .joinToString(separator = ", ")
 
-    val componentArrays = allComponents.joinToString { "Array<Component>(capacity) { ${it.simpleName}() }" }
+    val componentArrays = allComponents.joinToString { "Array<Component>(capacity) { EmptyComponent }" }
 
     val extensions = allComponents.joinToString("\n") {
         val name = it.simpleName
@@ -57,11 +57,9 @@ fun main() {
         |
         |package de.ppproductions.codegen
         |
-        |import kotlin.collections.ArrayList
-        |import kotlin.reflect.KClass
-        |
         |import de.ppproductions.ecs.Entity
         |import de.ppproductions.ecs.Component
+        |import de.ppproductions.ecs.EmptyComponent
         |
         |import de.ppproductions.engine.app.Uppercut
         |${engineComponents.joinToString("\n") { "import ${it.qualifiedName}" }}

@@ -6,7 +6,7 @@ import de.ppproductions.engine.components.Velocity
 import kotlin.reflect.KClass
 
 
-class MovementSystem(world: World) : ComponentProcessor(world) {
+class UpdatePositions(world: World) : ComponentProcessor(world) {
     override val family: ComponentFamily
         get() = world.family(Position::class, Velocity::class)
 

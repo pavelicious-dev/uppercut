@@ -1,5 +1,13 @@
 package de.ppproductions.ecs
 
+import javafx.application.Platform
+import javafx.beans.property.ListProperty
+import javafx.collections.FXCollections
+import javafx.collections.ListChangeListener
+import javafx.collections.ObservableList
+import javafx.scene.Node
+import javafx.scene.canvas.Canvas
+import javafx.scene.canvas.GraphicsContext
 import javafx.scene.layout.Region
 import tornadofx.*
 import kotlin.properties.Delegates
@@ -37,33 +45,32 @@ interface EventObserver<A : Event.Arguments> : Initializer {
 }
 
 
-interface ComponentObserver : EventObserver<FamilyChanged> {
+interface ComponentObserver {
+    val components: ObservableList<ComponentGroup>
+}
+
+interface FamilyObserver : Initializer, ComponentObserver {
     val world: World
     val family: ComponentFamily
-    var components: List<ComponentGroup>
 
-    override val event: Event<FamilyChanged>
-        get() = world.events[FamilyChanged::class]
+    override val components: ObservableList<ComponentGroup>
+        get() = world.componentsFor(family).observable()
 
-    override val filter: EventFilter<FamilyChanged>
-        get() = { it.family == family.bits }
 
     override fun initialize() {
-        components = world.componentsFor(family)
-        super.initialize()
-    }
-
-    override fun handle(args: FamilyChanged) {
-        components = world.componentsFor(family)
+        world.events[AddedToFamily::class] += EventListener({ it.family == family.bits }) {
+            components += world.group(it.entityId, family)
+        }
+        world.events[RemovedFromFamily::class] += EventListener({ it.family == family.bits }) {
+            components -= world.group(it.entityId, family)
+        }
     }
 }
 
 
-abstract class ComponentProcessor(world: World) : Executer(world), ComponentObserver {
-    override var components: List<ComponentGroup> = emptyList()
-
+abstract class ComponentProcessor(world: World) : Executer(world), FamilyObserver {
     override fun execute(deltaTime: Double) {
-        for (group in components.iterator())
+        for (group in components)
             processComponents(group, deltaTime)
     }
 
@@ -71,12 +78,20 @@ abstract class ComponentProcessor(world: World) : Executer(world), ComponentObse
 }
 
 
-abstract class ComponentRenderer(world: World, val region: Region) : Renderer(world), ComponentObserver {
-    override var components: List<ComponentGroup> = emptyList()
+abstract class ComponentRenderer(world: World, val canvas: Canvas) : Renderer(world), FamilyObserver {
+    val graphics: GraphicsContext = canvas.graphicsContext2D
 
     override var isActive: Boolean by Delegates.observable(true) { _, _, newValue ->
-        if (newValue) region.show() else region.hide()
+        if (newValue) canvas.show() else canvas.hide()
     }
+
+    override fun render() {
+        graphics.clearRect(0.0, 0.0, canvas.width, canvas.height)
+        for (group in components)
+            renderComponents(group)
+    }
+
+    abstract fun renderComponents(group: ComponentGroup)
 }
 
 

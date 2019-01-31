@@ -20,6 +20,8 @@ class ComponentGroup(val components: List<Component>) {
     inline operator fun <reified T: Component> component8() = components[7] as T
     inline operator fun <reified T: Component> component9() = components[8] as T
     inline operator fun <reified T: Component> component10() = components[9] as T
+
+    override fun toString(): String = "Group of: $components"
 }
 
 
@@ -31,11 +33,5 @@ class ComponentFamily(val bits: BitSet, vararg componentClasses: KClass<out Comp
 object EmptyComponent : Component()
 
 
-data class ComponentAdded(
-        val entity: Entity,
-        val component: Component) : Event.Arguments
-
-
-data class ComponentRemoved(
-        val entity: Entity,
-        val component: Component) : Event.Arguments
+data class ComponentAdded(val component: Component) : Event.Arguments
+data class ComponentRemoved(val component: Component) : Event.Arguments

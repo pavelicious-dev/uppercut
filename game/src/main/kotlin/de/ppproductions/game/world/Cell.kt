@@ -21,8 +21,8 @@ class Cell<T : Any>(val x: Int, val y: Int) {
 
         do {
             val neighbor = current.neighbors[direction]
-            if (neighbor != null) {
-                current = neighbor
+            neighbor?.let {
+                current = it
                 sum++
             }
         } while (neighbor != null)

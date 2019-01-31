@@ -1,22 +1,24 @@
 package de.ppproductions.engine.systems
 
-import de.ppproductions.ecs.*
-import de.ppproductions.engine.components.Position
+import de.ppproductions.ecs.Event
+import de.ppproductions.ecs.Executer
+import de.ppproductions.ecs.Initializer
+import de.ppproductions.ecs.World
+import de.ppproductions.engine.util.geometry.Vector2
+import javafx.application.Platform
 import javafx.event.EventHandler
-import javafx.scene.ImageCursor
-import javafx.scene.image.Image
+import javafx.scene.Parent
 import javafx.scene.input.KeyCode
-import javafx.scene.layout.Region
 import java.util.*
 
 
-class InputSystem(world: World, val region: Region) : Executer(world), Initializer {
+class KeyboardAndMouseInput(world: World, private val region: Parent) : Executer(world), Initializer {
     private val mouseEventQueue: Queue<Event.Arguments> = ArrayDeque()
     private val keyEventQueue: Queue<Event.Arguments> = ArrayDeque()
 
     private val keysPressed = BooleanArray(255)
-    private var mousePos = Position()
-    val mousePosition: Position
+    private var mousePos: Vector2 = Vector2.zero
+    val mousePosition: Vector2
         get() = mousePos
 
     val horizontal: Int
@@ -34,30 +36,27 @@ class InputSystem(world: World, val region: Region) : Executer(world), Initializ
         }
 
     override fun initialize() {
-        region.cursor = ImageCursor(Image("crosshair.png"), 24.0, 23.0)
-
         region.onMouseMoved = EventHandler {
-            val newPos = Position(it.x, it.y)
+            val newPos = Vector2(it.x, it.y)
             mouseEventQueue.offer(MouseMoved(mousePos, newPos))
             mousePos = newPos
         }
         region.onMouseClicked = EventHandler {
-            mouseEventQueue.offer(MouseClicked(Position(it.x, it.y)))
-//            events publish MouseClicked
+            mouseEventQueue.offer(MouseClicked(mousePos))
         }
         region.onKeyPressed = EventHandler {
             keysPressed[it.code.ordinal] = true
             keyEventQueue.offer(KeyPressed(it.code))
-//            events publish KeyPressed(it.code)
         }
         region.onKeyReleased = EventHandler {
             keysPressed[it.code.ordinal] = false
             keyEventQueue.offer(KeyReleased(it.code))
-//            events publish KeyReleased(it.code)
         }
     }
 
     override fun execute(deltaTime: Double) {
+        Platform.runLater { region.requestFocus() }
+
         while (mouseEventQueue.isNotEmpty())
             world.events publish mouseEventQueue.poll()
 
@@ -69,8 +68,8 @@ class InputSystem(world: World, val region: Region) : Executer(world), Initializ
 }
 
 
-data class MouseClicked(val pos: Position) : Event.Arguments
-data class MouseMoved(val from: Position, val to: Position) : Event.Arguments
+data class MouseClicked(val pos: Vector2) : Event.Arguments
+data class MouseMoved(val from: Vector2, val to: Vector2) : Event.Arguments
 
 data class KeyPressed(val key: KeyCode) : Event.Arguments
 data class KeyReleased(val key: KeyCode) : Event.Arguments

@@ -7,7 +7,9 @@ import kotlin.math.abs
 object Random {
     private val rng = Random()
 
-    val what = (1..5).random()
+    val bool: Boolean
+        get() = rng.nextBoolean()
+
 
     fun range(from: Int = 0, to: Int) : Int {
         return rng.nextInt(abs(from - to) + 1) + from
@@ -20,8 +22,6 @@ object Random {
     fun range(from: Double = 0.0, to: Double) : Double {
         return rng.nextDouble() * abs(from - to) + from
     }
-
-    val bool: Boolean = rng.nextBoolean()
 
     fun <T> element(list: List<T>): T {
         val index = rng.nextInt(list.size)

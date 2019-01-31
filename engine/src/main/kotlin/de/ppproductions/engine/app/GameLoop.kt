@@ -5,9 +5,9 @@ import de.ppproductions.engine.util.Time
 import javafx.animation.AnimationTimer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.javafx.JavaFx
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class GameLoop(val world: World) : AnimationTimer() {
     var previousTime: Long = System.nanoTime()
@@ -24,12 +24,13 @@ class GameLoop(val world: World) : AnimationTimer() {
         accumulated += elapsedSeconds
 
         GlobalScope.launch(Dispatchers.Main) {
-            launch { world.dispatchEvents() }
+            withContext(Dispatchers.JavaFx) { world.dispatchEvents() }
             while (accumulated >= Time.TIME_STEP) {
-                launch(Dispatchers.Default) { world.updateSystems(this, Time.TIME_STEP) }
+                withContext(Dispatchers.Default) { world.updateSystems(this, Time.TIME_STEP) }
+                world.cleanup()
                 accumulated -= Time.TIME_STEP
             }
-            launch(Dispatchers.JavaFx) { world.render(this) }
+            withContext(Dispatchers.JavaFx) { world.render(this) }
         }
 
         seconds += elapsedSeconds

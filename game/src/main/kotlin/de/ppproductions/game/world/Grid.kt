@@ -3,7 +3,6 @@ package de.ppproductions.game.world
 import de.ppproductions.engine.util.Vector2
 
 class Grid<T : Any>(val cols: Int, val rows: Int) {
-
     val cells: Array<Cell<T>> = Array(cols * rows) { index ->
         Cell<T>(x = index / rows, y = index % rows)
     }
@@ -18,9 +17,7 @@ class Grid<T : Any>(val cols: Int, val rows: Int) {
         }
     }
 
-    operator fun get(x: Int, y: Int): Cell<T> {
-        return cells[y * cols + x]
-    }
+    operator fun get(x: Int, y: Int): Cell<T> = cells[y * cols + x]
 
     operator fun set(x: Int, y: Int, data: T) {
         cells[y * cols + x].data = data

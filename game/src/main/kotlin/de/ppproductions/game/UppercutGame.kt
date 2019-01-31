@@ -4,10 +4,8 @@ import de.ppproductions.codegen.Generated
 import de.ppproductions.engine.app.AppWindow
 import de.ppproductions.engine.app.GameLoop
 import de.ppproductions.engine.app.Uppercut
-import de.ppproductions.engine.systems.CollisionSystem
-import de.ppproductions.engine.systems.MovementSystem
-import de.ppproductions.engine.systems.RenderEntitiesSystem
-import de.ppproductions.game.systems.SpawnEnemySystem
+import de.ppproductions.engine.systems.*
+import de.ppproductions.game.systems.SpawnEnemies
 import javafx.application.Application
 import javafx.stage.Stage
 import tornadofx.*
@@ -28,11 +26,14 @@ class UppercutGame : App() {
 
     fun initializeSystems() {
         with(Uppercut.world) {
-            addSystem(Uppercut.input)
-            addSystem(CollisionSystem(this))
-            addSystem(MovementSystem(this))
-            addSystem(RenderEntitiesSystem(this, Uppercut.screen))
-            addSystem(SpawnEnemySystem(this))
+            this += Uppercut.input
+            this += UpdatePositions(this)
+            this += UpdateColliders(this)
+            this += CollisionDetection(this)
+            this += DrawSprites(this, Uppercut.layers[0])
+            this += DrawColliders(this, Uppercut.layers[1])
+            this += DrawRotationIndication(this, Uppercut.layers[2])
+            this += SpawnEnemies(this)
         }
     }
 }

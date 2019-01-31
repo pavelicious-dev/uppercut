@@ -2,6 +2,7 @@ package de.ppproductions.ecs
 
 import de.ppproductions.engine.util.Settings
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import java.util.*
 import kotlin.reflect.KClass
@@ -15,8 +16,8 @@ class World {
 
     var entityId = 0
     private val emptyEntity = Entity(this)
-    val entities: Array<Entity> = Array(Settings.MAX_ENTITIES) { emptyEntity }
-    val entitiesToDestroy: BitSet = BitSet(Settings.MAX_ENTITIES)
+    private val entities: Array<Entity> = Array(Settings.MAX_ENTITIES) { emptyEntity }
+    private val entitiesToDestroy: BitSet = BitSet(Settings.MAX_ENTITIES)
     val families: MutableMap<BitSet, BitSet> = hashMapOf()
 
     val events: EventBus = EventBus()
@@ -34,6 +35,9 @@ class World {
         }
         events publish SystemAdded(system)
     }
+
+
+    operator fun plusAssign(system: System) = addSystem(system)
 
 
     inline fun entity(init: Entity.() -> Unit): Entity =
@@ -58,9 +62,11 @@ class World {
 
 
     fun componentsFor(family: ComponentFamily): List<ComponentGroup> =
-            families.getValue(family.bits).setBits().map { entity ->
-                ComponentGroup(family.classes.map { componentArrays[indexOf(it)][entity] })
-            }
+            families.getValue(family.bits).setBits().map { group(it, family) }
+
+
+    fun group(entityId: Int, family: ComponentFamily): ComponentGroup =
+            ComponentGroup(family.classes.map { componentArrays[indexOf(it)][entityId] })
 
 
     fun addEntity(entity: Entity) {
@@ -85,13 +91,13 @@ class World {
         entity.components[index] = component.id
 
         componentArrays[index][component.id] = component
-        events.publish(ComponentAdded(entity, component))
+        events publish ComponentAdded(component)
 
         families(entity).forEach {
             val family = families.getValue(it)
             if (!family[entity.id]) {
                 family[entity.id] = true
-                events publish FamilyChanged(it)
+                events publish AddedToFamily(entity.id, it)
             }
         }
     }
@@ -115,11 +121,11 @@ class World {
         entity.components[index] = -1
 
         componentArrays[index][componentIds[index]--] = EmptyComponent
-        events.publish(ComponentRemoved(entity, component))
+        events publish ComponentRemoved(component)
 
         families(entity).forEach {
             families[it]?.set(entity.id, false)
-            events publish FamilyChanged(it)
+            events publish RemovedFromFamily(entity.id, it)
         }
     }
 
@@ -127,8 +133,8 @@ class World {
     fun dispatchEvents() {
         while (events.queue.isNotEmpty()) {
             val entry = events.queue.poll()
-            println("dispatching event: ${entry.arguments}")
             entry.event(entry.arguments)
+            println("Event dispatched: ${entry.arguments}")
         }
     }
 
@@ -136,7 +142,6 @@ class World {
     fun updateSystems(scope: CoroutineScope, delta: Double) = executeSystems
             .filter { it.isActive }
             .forEach { scope.launch { it.execute(delta) } }
-            .also { cleanup() }
 
 
     fun render(scope: CoroutineScope) = renderSystems
@@ -144,7 +149,7 @@ class World {
             .forEach { scope.launch { it.render() } }
 
 
-    private fun cleanup() {
+    fun cleanup() {
         for ((_, entities) in families)
             entities.andNot(entitiesToDestroy)
 
@@ -169,7 +174,8 @@ class World {
 }
 
 
-data class FamilyChanged(val family: BitSet) : Event.Arguments
+data class AddedToFamily(val entityId: Int, val family: BitSet) : Event.Arguments
+data class RemovedFromFamily(val entityId: Int, val family: BitSet) : Event.Arguments
 
 
 fun BitSet.setBits(): IntArray =

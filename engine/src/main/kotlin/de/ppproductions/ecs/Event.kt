@@ -23,35 +23,19 @@ class Event<T : Event.Arguments> {
 }
 
 
-class EventBus {
+open class EventBus {
     private val types: MutableMap<KClass<out Event.Arguments>, Event<out Event.Arguments>> = mutableMapOf()
     internal val queue: Queue<EventQueueEntry<Event.Arguments>> = ArrayDeque()
 
-
-//    internal fun dispatch() {
-//        while (queue.isNotEmpty()) {
-//            val entry = queue.poll()
-//            entry.event(entry.arguments)
-//        }
-//    }
 
     @Suppress("UNCHECKED_CAST")
     operator fun <T : Event.Arguments> get(eventClass: KClass<T>): Event<T> {
         return types.getOrPut(eventClass) { Event<T>()} as Event<T>
     }
 
-    inline fun <reified T : Event.Arguments> subscribe(listener: EventListener<T>) {
-        val event = this[T::class]
-        event.listeners.add(listener)
-    }
-
-    inline fun <reified T : Event.Arguments> unsubscribe(listener: EventListener<T>) {
-        val event = this[T::class]
-        event.listeners.remove(listener)
-    }
 
     @Suppress("UNCHECKED_CAST")
-    infix fun <T : Event.Arguments> publish(arguments: T) {
+    open infix fun <T : Event.Arguments> publish(arguments: T) {
         val event = this[arguments::class] as Event<Event.Arguments>
         val entry = EventQueueEntry(event, arguments)
         queue.offer(entry)
