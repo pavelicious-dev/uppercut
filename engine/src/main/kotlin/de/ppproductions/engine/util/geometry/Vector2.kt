@@ -6,9 +6,7 @@ import kotlin.math.sqrt
 
 data class Vector2(val x: Double = 0.0, val y: Double = 0.0) {
     val length: Double by lazy { sqrt(x * x + y * y) }
-
-    val normalized: Vector2
-        get() = Vector2(x / length, y / length)
+    val normalized: Vector2 by lazy { Vector2(x / length, y / length) }
 
 
     fun rotate(degrees: Double): Vector2 {
@@ -31,5 +29,6 @@ data class Vector2(val x: Double = 0.0, val y: Double = 0.0) {
 
     companion object {
         val zero = Vector2(0.0, 0.0)
+        val one = Vector2(1.0, 1.0)
     }
 }

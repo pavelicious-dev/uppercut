@@ -1,8 +1,8 @@
 package de.ppproductions.engine.app
 
 import de.ppproductions.ecs.*
-import de.ppproductions.engine.app.Uppercut.world
-import de.ppproductions.engine.systems.KeyPressed
+import de.ppproductions.engine.KeyPressed
+import de.ppproductions.engine.SystemAdded
 import javafx.event.EventHandler
 import javafx.scene.control.CheckBox
 import javafx.scene.control.TitledPane
@@ -12,7 +12,7 @@ import javafx.scene.layout.VBox
 import tornadofx.*
 
 
-class SystemPanel : Region() {
+class SystemPanel(val world: World) : Region() {
     private val executer = TitledPane().also {
         it.isFocusTraversable = false
         it.text = "Execute Systems"

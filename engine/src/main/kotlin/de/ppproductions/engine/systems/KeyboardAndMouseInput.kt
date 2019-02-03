@@ -4,6 +4,10 @@ import de.ppproductions.ecs.Event
 import de.ppproductions.ecs.Executer
 import de.ppproductions.ecs.Initializer
 import de.ppproductions.ecs.World
+import de.ppproductions.engine.KeyPressed
+import de.ppproductions.engine.KeyReleased
+import de.ppproductions.engine.MouseClicked
+import de.ppproductions.engine.MouseMoved
 import de.ppproductions.engine.util.geometry.Vector2
 import javafx.application.Platform
 import javafx.event.EventHandler
@@ -68,8 +72,3 @@ class KeyboardAndMouseInput(world: World, private val region: Parent) : Executer
 }
 
 
-data class MouseClicked(val pos: Vector2) : Event.Arguments
-data class MouseMoved(val from: Vector2, val to: Vector2) : Event.Arguments
-
-data class KeyPressed(val key: KeyCode) : Event.Arguments
-data class KeyReleased(val key: KeyCode) : Event.Arguments

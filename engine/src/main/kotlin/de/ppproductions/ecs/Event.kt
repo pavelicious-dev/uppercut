@@ -23,7 +23,7 @@ class Event<T : Event.Arguments> {
 }
 
 
-open class EventBus {
+class EventBus {
     private val types: MutableMap<KClass<out Event.Arguments>, Event<out Event.Arguments>> = mutableMapOf()
     internal val queue: Queue<EventQueueEntry<Event.Arguments>> = ArrayDeque()
 
@@ -35,7 +35,7 @@ open class EventBus {
 
 
     @Suppress("UNCHECKED_CAST")
-    open infix fun <T : Event.Arguments> publish(arguments: T) {
+    infix fun <T : Event.Arguments> publish(arguments: T) {
         val event = this[arguments::class] as Event<Event.Arguments>
         val entry = EventQueueEntry(event, arguments)
         queue.offer(entry)

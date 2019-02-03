@@ -4,21 +4,19 @@ import de.ppproductions.ecs.ComponentFamily
 import de.ppproductions.ecs.ComponentGroup
 import de.ppproductions.ecs.ComponentProcessor
 import de.ppproductions.ecs.World
-import de.ppproductions.engine.components.Collider
-import de.ppproductions.engine.components.Position
-import de.ppproductions.engine.components.Rotation
-import de.ppproductions.engine.components.Size
-import de.ppproductions.engine.util.geometry.Vector2
+import de.ppproductions.engine.Collider
+import de.ppproductions.engine.Transform
 
 class UpdateColliders(world: World) : ComponentProcessor(world) {
     override val family: ComponentFamily
-        get() = world.family(Collider::class, Position::class, Rotation::class, Size::class)
+        get() = world.family(Transform::class, Collider::class)
 
     override fun processComponents(group: ComponentGroup, deltaTime: Double) {
-        val (collider: Collider, pos: Position, rot: Rotation, size: Size) = group
+        val (transform: Transform, collider: Collider) = group
         with(collider.shape) {
-            translate(Vector2(pos.x, pos.y))
-            rotate(rot.degrees)
+            translate(transform.position)
+            rotate(transform.rotation)
+            scale(transform.scale)
         }
     }
 }

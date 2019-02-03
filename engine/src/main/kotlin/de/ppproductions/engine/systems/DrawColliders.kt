@@ -4,7 +4,7 @@ import de.ppproductions.ecs.ComponentFamily
 import de.ppproductions.ecs.ComponentGroup
 import de.ppproductions.ecs.ComponentRenderer
 import de.ppproductions.ecs.World
-import de.ppproductions.engine.components.Collider
+import de.ppproductions.engine.Collider
 import de.ppproductions.engine.util.Utils.drawPolygon
 import javafx.scene.canvas.Canvas
 import javafx.scene.paint.Color

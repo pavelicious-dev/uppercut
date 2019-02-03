@@ -1,14 +1,10 @@
 package de.ppproductions.ecs
 
-import javafx.application.Platform
-import javafx.beans.property.ListProperty
-import javafx.collections.FXCollections
-import javafx.collections.ListChangeListener
+import de.ppproductions.engine.AddedToFamily
+import de.ppproductions.engine.RemovedFromFamily
 import javafx.collections.ObservableList
-import javafx.scene.Node
 import javafx.scene.canvas.Canvas
 import javafx.scene.canvas.GraphicsContext
-import javafx.scene.layout.Region
 import tornadofx.*
 import kotlin.properties.Delegates
 
@@ -113,7 +109,3 @@ abstract class TimedSystem(world: World) : Initializer, Executer(world) {
 
     abstract fun tick()
 }
-
-
-data class SystemAdded(val system: System) : Event.Arguments
-data class SystemRemoved(val system: System) : Event.Arguments

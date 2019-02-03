@@ -1,4 +1,4 @@
-package de.ppproductions.game.world.maze
+package de.ppproductions.game.grid.maze
 
 enum class Walls {
     NO_WALLS,

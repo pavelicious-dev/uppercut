@@ -1,6 +1,7 @@
 package de.ppproductions.game.components
 
-import de.ppproductions.engine.components.Position
 import de.ppproductions.ecs.Component
+import de.ppproductions.engine.Position
+import de.ppproductions.engine.util.geometry.Vector2
 
-data class Target(val position: Position = Position()) : Component()
+data class Target(val position: Position = Vector2.zero) : Component()

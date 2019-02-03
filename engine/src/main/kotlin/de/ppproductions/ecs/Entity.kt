@@ -1,7 +1,6 @@
 package de.ppproductions.ecs
 
 import java.util.*
-import kotlin.reflect.KClass
 import kotlin.reflect.full.createInstance
 
 class Entity(val world: World) {
@@ -39,8 +38,3 @@ class Entity(val world: World) {
 
     override fun toString(): String = if (name.isBlank()) "Entity_$id" else name
 }
-
-
-data class EntityAdded(val entity: Entity) : Event.Arguments
-
-data class EntityRemoved(val entity: Entity) : Event.Arguments

@@ -1,10 +1,13 @@
 package de.ppproductions.engine.systems
 
-import de.ppproductions.ecs.*
-import de.ppproductions.engine.components.Collider
-import de.ppproductions.engine.components.CollisionEnter
-import de.ppproductions.engine.components.CollisionExit
-import de.ppproductions.engine.components.CollisionStay
+import de.ppproductions.ecs.ComponentFamily
+import de.ppproductions.ecs.Executer
+import de.ppproductions.ecs.FamilyObserver
+import de.ppproductions.ecs.World
+import de.ppproductions.engine.Collider
+import de.ppproductions.engine.CollisionEnter
+import de.ppproductions.engine.CollisionExit
+import de.ppproductions.engine.CollisionStay
 
 class CollisionDetection(world: World) : Executer(world), FamilyObserver {
     override val family: ComponentFamily

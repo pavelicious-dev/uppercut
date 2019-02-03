@@ -1,15 +1,15 @@
 package de.ppproductions.ecs
 
+import de.ppproductions.engine.*
 import de.ppproductions.engine.util.Settings
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import java.util.*
 import kotlin.reflect.KClass
 
-class World {
-    lateinit var componentTypes: Map<KClass<out Component>, Int>
-    lateinit var componentArrays: Array<Array<Component>>
+abstract class World {
+    abstract val componentTypes: Map<KClass<out Component>, Int>
+    abstract val componentArrays: Array<Array<Component>>
 
     val componentIds: IntArray by lazy { IntArray(componentTypes.size) }
     val numberOfComponents: Int by lazy { componentTypes.size }
@@ -134,7 +134,6 @@ class World {
         while (events.queue.isNotEmpty()) {
             val entry = events.queue.poll()
             entry.event(entry.arguments)
-            println("Event dispatched: ${entry.arguments}")
         }
     }
 
@@ -172,10 +171,6 @@ class World {
     fun indexOf(componentClass: KClass<out Component>): Int =
             componentTypes.getValue(componentClass)
 }
-
-
-data class AddedToFamily(val entityId: Int, val family: BitSet) : Event.Arguments
-data class RemovedFromFamily(val entityId: Int, val family: BitSet) : Event.Arguments
 
 
 fun BitSet.setBits(): IntArray =

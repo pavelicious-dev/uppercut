@@ -10,16 +10,16 @@ abstract class Component {
 
 
 class ComponentGroup(val components: List<Component>) {
-    inline operator fun <reified T: Component> component1() = components[0] as T
-    inline operator fun <reified T: Component> component2() = components[1] as T
-    inline operator fun <reified T: Component> component3() = components[2] as T
-    inline operator fun <reified T: Component> component4() = components[3] as T
-    inline operator fun <reified T: Component> component5() = components[4] as T
-    inline operator fun <reified T: Component> component6() = components[5] as T
-    inline operator fun <reified T: Component> component7() = components[6] as T
-    inline operator fun <reified T: Component> component8() = components[7] as T
-    inline operator fun <reified T: Component> component9() = components[8] as T
-    inline operator fun <reified T: Component> component10() = components[9] as T
+    inline operator fun <reified T : Component> component1() = components[0] as T
+    inline operator fun <reified T : Component> component2() = components[1] as T
+    inline operator fun <reified T : Component> component3() = components[2] as T
+    inline operator fun <reified T : Component> component4() = components[3] as T
+    inline operator fun <reified T : Component> component5() = components[4] as T
+    inline operator fun <reified T : Component> component6() = components[5] as T
+    inline operator fun <reified T : Component> component7() = components[6] as T
+    inline operator fun <reified T : Component> component8() = components[7] as T
+    inline operator fun <reified T : Component> component9() = components[8] as T
+    inline operator fun <reified T : Component> component10() = components[9] as T
 
     override fun toString(): String = "Group of: $components"
 }
@@ -31,7 +31,3 @@ class ComponentFamily(val bits: BitSet, vararg componentClasses: KClass<out Comp
 
 
 object EmptyComponent : Component()
-
-
-data class ComponentAdded(val component: Component) : Event.Arguments
-data class ComponentRemoved(val component: Component) : Event.Arguments

@@ -3,53 +3,33 @@
 package de.ppproductions.codegen
 
 import de.ppproductions.ecs.Component
-import de.ppproductions.engine.app.Uppercut
+import de.ppproductions.ecs.EmptyComponent
+import org.reflections.Reflections
 import java.io.File
-import java.nio.file.Paths
-import kotlin.reflect.KClass
 import kotlin.reflect.full.primaryConstructor
 
 const val BASE_CLASSPATH = "src/main/kotlin/de/ppproductions"
-const val ENGINE_COMPONENTS = "$BASE_CLASSPATH/engine/components"
-const val GAME_COMPONENTS = "$BASE_CLASSPATH/game/components"
 
 
 fun main() {
-    val root = File("../")
-
-    val engineComponents = File(root, "engine/$ENGINE_COMPONENTS").walk()
-            .filter { it.name.endsWith(".kt") }
-            .map { pathToClass(it.path.removePrefix("..\\engine\\")) }
-
-    val gameComponents = File(root, "game/$GAME_COMPONENTS").walk()
-            .filter { it.name.endsWith(".kt") }
-            .map { pathToClass(it.path.removePrefix("..\\game\\")) }
-
-    val allComponents = ArrayList<KClass<out Any>>().also {
-        it.addAll(engineComponents)
-        it.addAll(gameComponents)
+    val reflections = Reflections("de.ppproductions")
+    val components = reflections.getSubTypesOf(Component::class.java).also {
+        it.remove(EmptyComponent::class.java)
     }
 
-    val componentMap = allComponents
+    val componentMap = components
             .mapIndexed { index, component -> "${component.simpleName}::class to $index" }
             .joinToString(separator = ", ")
 
-    val componentArrays = allComponents.joinToString { "Array<Component>(capacity) { EmptyComponent }" }
+    val componentArrays = components.joinToString { "Array<Component>(capacity) { EmptyComponent }" }
 
-    val extensions = allComponents.joinToString("\n") {
-        val name = it.simpleName
-        it.primaryConstructor?.let { ctor ->
-            return@joinToString when {
-                ctor.parameters.isEmpty() -> "var Entity.is$name: Boolean get() = has<$name>(); " +
+    val extensions = components.map { it.kotlin }
+            .filter { it.primaryConstructor!!.parameters.isEmpty() }
+            .joinToString("\n") {
+                val name = it.simpleName
+                "var Entity.is$name: Boolean get() = has<$name>(); " +
                         "set(value) = if (value) add<$name> { } else remove<$name>()"
-                else -> "fun Entity.add$name(init: $name.() -> Unit) = add<$name>(init); " +
-                        "val Entity.has$name: Boolean get() = has<$name>(); " +
-                        "var Entity.${name?.toLowerCase()}: $name get() = get<$name>(); set(value) = add(value)"
             }
-        }
-        return@joinToString ""
-    }
-
 
     val content = """
         |/* GENERATED FILE; DO NOT EDIT */
@@ -57,39 +37,29 @@ fun main() {
         |
         |package de.ppproductions.codegen
         |
-        |import de.ppproductions.ecs.Entity
+        |import kotlin.reflect.KClass
+        |
         |import de.ppproductions.ecs.Component
         |import de.ppproductions.ecs.EmptyComponent
+        |import de.ppproductions.ecs.Entity
+        |import de.ppproductions.ecs.World
         |
-        |import de.ppproductions.engine.app.Uppercut
-        |${engineComponents.joinToString("\n") { "import ${it.qualifiedName}" }}
         |import de.ppproductions.engine.util.Settings
-        |
-        |${gameComponents.joinToString("\n") { "import ${it.qualifiedName}" }}
+        |${components.joinToString("\n") { "import ${it.name}" }}
         |
         |
         |/* Component Type Indices and Arrays */
         |val capacity: Int = Settings.MAX_COMPONENTS
-        |object Generated {
-        |    init {
-        |        Uppercut.world.componentTypes = mapOf($componentMap)
-        |        Uppercut.world.componentArrays = arrayOf($componentArrays)
-        |    }
+        |
+        |class GameWorld : World() {
+        |    override val componentTypes: Map<KClass<out Component>, Int> = mapOf($componentMap)
+        |    override val componentArrays: Array<Array<Component>> = arrayOf($componentArrays)
         |}
         |
-        |/* Convenience Extension Functions */
+        |/* Convenience Extension Functions for Tag-Components */
         |$extensions
     """.trimMargin()
 
 
     File("$BASE_CLASSPATH/codegen", "Generated.kt").apply { writeText(content) }
-}
-
-
-fun pathToClass(path: String): KClass<out Any> {
-    val classPath = path.replace('\\', '.')
-            .removePrefix("src.main.kotlin.")
-            .removeSuffix(".kt")
-
-    return Class.forName(classPath).kotlin
 }

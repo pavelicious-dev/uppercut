@@ -1,5 +1,6 @@
 dependencies {
     implementation "no.tornado:tornadofx:$tornadofx_version"
+    implementation 'org.reflections:reflections:0.9.11'
     implementation project(':engine')
 }
 

@@ -26,8 +26,11 @@ data class Polygon(var points: List<Vector2>) : Shape(points[0]) {
         }
 
     var rotation: Double = 0.0
+    var scale: Double = 1.0
+
     val rotationThreshold: Double = 1.0
     val translationThreshold: Double = 0.01
+    val scaleThreshold: Double = 0.1
 
 
     override fun intersects(other: Shape): Boolean = when (other) {
@@ -90,6 +93,16 @@ data class Polygon(var points: List<Vector2>) : Shape(points[0]) {
 
         points = original.map { (it).rotate(-angle) }
         rotation = angle
+    }
+
+
+    fun scale(newScale: Double) {
+        val amount = abs(scale - newScale)
+        if (amount <= scaleThreshold)
+            return
+
+        points = points.map { it * (1.0 / scale) * newScale }
+        scale = newScale
     }
 }
 
