@@ -13,10 +13,9 @@ class UpdateColliders(world: World) : ComponentProcessor(world) {
 
     override fun processComponents(group: ComponentGroup, deltaTime: Double) {
         val (transform: Transform, collider: Collider) = group
-        with(collider.shape) {
-            translate(transform.position)
-            rotate(transform.rotation)
-            scale(transform.scale)
+
+        with(transform) {
+            collider.shape.transform(position, scale, rotation)
         }
     }
 }

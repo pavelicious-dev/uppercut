@@ -15,6 +15,6 @@ class ApplyMovement(world: World) : ComponentProcessor(world) {
     override fun processComponents(group: ComponentGroup, deltaTime: Double) {
         val (transform: Transform, movement: Movement) = group
 
-        transform.position += movement.velocity * movement.speed * deltaTime
+        transform.position += (movement.velocity * movement.speed * deltaTime)
     }
 }

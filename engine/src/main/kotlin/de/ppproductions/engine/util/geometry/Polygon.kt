@@ -1,26 +1,21 @@
 package de.ppproductions.engine.util.geometry
 
-import kotlin.math.*
-import kotlin.system.measureNanoTime
-import kotlin.system.measureTimeMillis
+import kotlin.math.abs
 
-data class Polygon(var points: List<Vector2>) : Shape(points[0]) {
+data class Polygon(val points: VectorArray) : Shape(points[0]) {
     val lines: List<Line>
-        get() = points.mapIndexed { index, point ->
+        get() = points.vectors.mapIndexed { index, point ->
             Line(point, points[(index + 1) % points.size])
         }
 
-
-    val original: List<Vector2> = points
-    val center: Vector2 by lazy { original.center() }
-
+    val original: VectorArray = points.copy()
 
     override val bounds: Rectangle
         get() {
-            val xCoords = points.map { it.x }
-            val yCoords = points.map { it.y }
-            val min = Vector2(xCoords.min()!!, yCoords.min()!!)
-            val max = Vector2(xCoords.max()!!, yCoords.max()!!)
+            val x = points.xCoordinates
+            val y = points.yCoordinates
+            val min = Vector2(x.min()!!, y.min()!!)
+            val max = Vector2(x.max()!!, y.max()!!)
 
             return Rectangle(min, max - min)
         }
@@ -48,71 +43,54 @@ data class Polygon(var points: List<Vector2>) : Shape(points[0]) {
     infix fun x(other: Polygon): List<Vector2> = lines.flatMap { it x other }
 
 
-    infix fun and(other: Polygon): Polygon {
-        val intersection = mutableSetOf<Vector2>()
-        intersection.addAll(points.filter { it in other })
-        intersection.addAll(other.points.filter { it in this })
-        intersection.addAll(this x other)
-
-        return Polygon(intersection.orderClockwise())
-    }
-
-
-    infix fun or(other: Polygon): Polygon {
-        val intersection = mutableSetOf<Vector2>()
-        intersection.addAll(points.filter { it !in other })
-        intersection.addAll(other.points.filter { it !in this })
-        intersection.addAll(this x other)
-
-        return Polygon(intersection.orderClockwise())
-    }
-
-
-    infix fun not(other: Polygon): Polygon {
-        val intersection = mutableSetOf<Vector2>()
-        intersection.addAll(points.filter { it !in other })
-        intersection.addAll(other.points.filter { it in this })
-        intersection.addAll(this x other)
-
-        return Polygon(intersection.orderClockwise())
-    }
-
-
-    fun translate(translation: Vector2) {
-        val direction = translation - points.center()
-        if (abs(direction.x) <= translationThreshold || abs(direction.y) <= translationThreshold)
-            return
-
-        points = points.map { it + direction }
-    }
+//    infix fun and(other: Polygon): Polygon {
+//        val intersection = mutableSetOf<Vector2>()
+//        intersection.addAll(points.filter { it in other })
+//        intersection.addAll(other.points.filter { it in this })
+//        intersection.addAll(this x other)
+//
+//        return Polygon(intersection.orderClockwise())
+//    }
+//
+//
+//    infix fun or(other: Polygon): Polygon {
+//        val intersection = mutableSetOf<Vector2>()
+//        intersection.addAll(points.filter { it !in other })
+//        intersection.addAll(other.points.filter { it !in this })
+//        intersection.addAll(this x other)
+//
+//        return Polygon(intersection.orderClockwise())
+//    }
+//
+//
+//    infix fun not(other: Polygon): Polygon {
+//        val intersection = mutableSetOf<Vector2>()
+//        intersection.addAll(points.filter { it !in other })
+//        intersection.addAll(other.points.filter { it in this })
+//        intersection.addAll(this x other)
+//
+//        return Polygon(intersection.orderClockwise())
+//    }
 
 
-    fun rotate(angle: Double) {
-        if (abs(rotation - angle) <= rotationThreshold)
-            return
+    fun transform(newPosition: Vector2, newScale: Double, newRotation: Double) {
+        var changed: Boolean
+        val copy = original.copy()
+        with(copy) {
+            val shouldScale = abs(scale - newScale) >= scaleThreshold
+            if (shouldScale) scale(newScale)
 
-        points = original.map { (it).rotate(-angle) }
-        rotation = angle
-    }
+            val shouldRotate = abs(rotation - newRotation) >= rotationThreshold
+            if (shouldRotate) rotate(-newRotation)
 
+            val translation = newPosition - center
+            val shouldTranslate = abs(translation.x) >= translationThreshold &&
+                    abs(translation.y) >= translationThreshold
+            if (shouldTranslate) translate(translation)
 
-    fun scale(newScale: Double) {
-        val amount = abs(scale - newScale)
-        if (amount <= scaleThreshold)
-            return
+            changed = shouldScale || shouldRotate || shouldTranslate
+        }
 
-        points = points.map { it * (1.0 / scale) * newScale }
-        scale = newScale
+        if (changed) for (i in 0 until copy.size) points[i] = copy[i]
     }
 }
-
-
-fun Iterable<Vector2>.center(): Vector2 =
-        Vector2(map { it.x }.average(), map { it.y }.average())
-
-
-fun Iterable<Vector2>.orderClockwise(): List<Vector2> =
-        sortedBy {
-            val direction = it - center()
-            atan2(direction.y, direction.x)
-        }

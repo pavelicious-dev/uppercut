@@ -12,8 +12,8 @@ object Utils {
 
 
     fun GraphicsContext.drawPolygon(polygon: Polygon, fill: Boolean = false) {
-        val xCoords = polygon.points.map { it.x }.toDoubleArray()
-        val yCoords = polygon.points.map { it.y }.toDoubleArray()
+        val xCoords = polygon.points.xCoordinates
+        val yCoords = polygon.points.yCoordinates
         val points = polygon.points.size
 
         if (fill) fillPolygon(xCoords, yCoords, points) else strokePolygon(xCoords, yCoords, points)

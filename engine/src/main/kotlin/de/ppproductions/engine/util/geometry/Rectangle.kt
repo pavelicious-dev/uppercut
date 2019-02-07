@@ -34,5 +34,5 @@ class Rectangle(position: Vector2, val size: Vector2) : Shape(position) {
     fun toPolygon(): Polygon = Polygon(listOf(
             min, Vector2(min.x, max.y),
             max, Vector2(max.x, min.y)
-    ))
+    ).toVectorArray())
 }

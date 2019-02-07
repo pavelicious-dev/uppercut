@@ -40,6 +40,6 @@ class Circle(position: Vector2, val radius: Double) : Shape(position) {
             angle += angleStep
             Vector2(x, y)
         }
-        return Polygon(points)
+        return Polygon(points.toVectorArray().also { it.orderClockwise() })
     }
 }
